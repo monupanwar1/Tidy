@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  --color-primary: #4338ca;
+  --color-primary-dark: #1e1b4b;
+  --color-primary-soft: #eef2ff;
+
+  --color-canvas: #f6f6f9;
+  --color-card: #ffffff;
+  --color-line: #e8e8ef;
+
+  --color-ink: #0f172a;
+  --color-muted: #5b6270;
+  --color-danger: #b91c1c;
+  --color-streak: #c2410c;
+
+  --color-work: #3730a3;
+  --color-work-bg: #e0e7ff;
+  --color-personal: #9a3412;
+  --color-personal-bg: #ffedd5;
+  --color-study: #065f46;
+  --color-study-bg: #d1fae5;
+}
