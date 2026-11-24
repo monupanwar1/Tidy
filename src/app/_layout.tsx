@@ -3,9 +3,8 @@ import '../../global.css';
 
 export default function RootLayout() {
   return (
-    <Stack>
-      <Stack.Screen name='index' options={{ title: 'Home' }} />
-      <Stack.Screen name='todos' options={{ title: 'My Todos' }} />
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name='(tabs)' />
       <Stack.Screen name='about' options={{ title: 'About' }} />
     </Stack>
   );

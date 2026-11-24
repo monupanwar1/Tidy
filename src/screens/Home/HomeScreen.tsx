@@ -1,0 +1,84 @@
+import { ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useHomeData } from '../../features/home/useHomeData';
+import { HomeHeader } from '@/components/home/HomeHeader';
+import { ProgressCard } from '@/components/home/ProgressCard';
+import { SectionHeader } from '@/components/common/SectionHeader';
+import { CategoryGrid } from '@/components/categories/CategoryGrid';
+import { AddFab } from '@/components/common/AddFab';
+import { TaskRow } from '@/components/tasks/TaskRow';
+
+export function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const {
+    profile,
+    progress,
+    categorySummaries,
+    upcoming,
+    toggleTask,
+    getCategory,
+    hasUnreadNotifications,
+  } = useHomeData();
+
+  // Navigation is wired in later features (notifications, add task, todos, task details).
+  return (
+    <View className='flex-1 bg-canvas' style={{ paddingTop: insets.top }}>
+      <ScrollView
+        contentContainerClassName='px-5 pt-3 pb-28'
+        showsVerticalScrollIndicator={false}
+      >
+        <HomeHeader
+          name={profile.name}
+          hasUnread={hasUnreadNotifications}
+          onBellPress={() => {}}
+        />
+
+        <View className='mt-5'>
+          <ProgressCard {...progress} />
+        </View>
+
+        <View className='mt-6'>
+          <SectionHeader title='Categories' onSeeAll={() => {}} />
+          <View className='mt-3.5'>
+            <CategoryGrid
+              items={categorySummaries}
+              onCategoryPress={() => {}}
+            />
+          </View>
+        </View>
+
+        <View className='mt-6'>
+          <SectionHeader title='Upcoming Tasks' onSeeAll={() => {}} />
+          <View className='mt-1'>
+            {upcoming.length === 0 ? (
+              <View className='items-center gap-1 py-6'>
+                <Text className='text-[15px] font-semibold text-ink'>
+                  You're all caught up
+                </Text>
+                <Text className='text-xs font-medium text-muted'>
+                  Tap + to add a task for today.
+                </Text>
+              </View>
+            ) : (
+              upcoming.map((task, i) => (
+                <View
+                  key={task.id}
+                  className={i > 0 ? 'border-t border-line' : ''}
+                >
+                  <TaskRow
+                    task={task}
+                    category={getCategory(task.categoryId)}
+                    onToggle={() => toggleTask(task.id)}
+                  />
+                </View>
+              ))
+            )}
+          </View>
+        </View>
+      </ScrollView>
+
+      <AddFab onPress={() => {}} />
+    </View>
+  );
+}
