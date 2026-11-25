@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Category, Task } from '../../types';
-import { formatDueLabel } from '../../utils/dateUtils';
+import { formatDueLabel, formatTime } from '../../utils/dateUtils';
 import { getCategoryStyle } from '../categories/categoryStyles';
 import { Icon } from '../common/Icon';
 
@@ -9,12 +9,19 @@ type Props = {
   task: Task;
   category?: Category;
   onToggle: () => void;
-  onPress?: () => void;
 };
 
-export function TaskRow({ task, category, onToggle, onPress }: Props) {
+export function TaskRow({ task, category, onToggle }: Props) {
   const done = Boolean(task.completedAt);
   const style = category ? getCategoryStyle(category.color) : undefined;
+
+  // Status line follows completedAt: "Done • time" when done, due time otherwise.
+  const status =
+    done && task.completedAt
+      ? `Done \u2022 ${formatTime(task.completedAt)}`
+      : task.dueAt
+        ? formatDueLabel(task.dueAt)
+        : undefined;
 
   return (
     <View className='flex-row items-center gap-3.5 py-3'>
@@ -34,9 +41,11 @@ export function TaskRow({ task, category, onToggle, onPress }: Props) {
       </Pressable>
 
       <Pressable
-        onPress={onPress}
+        onPress={onToggle}
         className='flex-1'
-        accessibilityRole='button'
+        accessibilityRole='checkbox'
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={`${task.title}, ${done ? 'done' : 'not done'}`}
       >
         <Text
           className={`text-[15px] font-semibold ${done ? 'text-muted line-through' : 'text-ink'}`}
@@ -44,9 +53,9 @@ export function TaskRow({ task, category, onToggle, onPress }: Props) {
         >
           {task.title}
         </Text>
-        {task.dueAt ? (
+        {status ? (
           <Text className='mt-0.5 text-xs font-medium text-muted'>
-            {formatDueLabel(task.dueAt)}
+            {status}
           </Text>
         ) : null}
       </Pressable>
