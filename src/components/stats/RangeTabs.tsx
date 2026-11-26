@@ -1,0 +1,41 @@
+import { Pressable, Text, View } from 'react-native';
+
+import type { StatsRange } from '../../features/stats/types';
+
+const RANGES: { key: StatsRange; label: string }[] = [
+  { key: 'week', label: 'This Week' },
+  { key: 'month', label: 'This Month' },
+  { key: 'all', label: 'All Time' },
+];
+
+type RangeTabsProps = {
+  value: StatsRange;
+  onChange: (range: StatsRange) => void;
+};
+
+export function RangeTabs({ value, onChange }: RangeTabsProps) {
+  return (
+    <View className='flex-row gap-2'>
+      {RANGES.map((r) => {
+        const selected = r.key === value;
+        return (
+          <Pressable
+            key={r.key}
+            accessibilityRole='button'
+            accessibilityState={{ selected }}
+            onPress={() => onChange(r.key)}
+            className={`min-h-11 items-center justify-center rounded-full border px-4 active:opacity-80 ${
+              selected ? 'border-primary bg-primary' : 'border-line bg-card'
+            }`}
+          >
+            <Text
+              className={`text-sm font-semibold ${selected ? 'text-white' : 'text-ink'}`}
+            >
+              {r.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
