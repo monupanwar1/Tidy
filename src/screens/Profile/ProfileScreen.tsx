@@ -12,14 +12,8 @@ import { useProfileData } from '../../features/profile/useProfileData';
 export function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const {
-    name,
-    initial,
-    settings,
-    updateName,
-    setDarkMode,
-    setNotificationsEnabled,
-  } = useProfileData();
+  const { name, initial, settings, updateName, setDarkMode, setNotificationsEnabled } =
+    useProfileData();
 
   const [editing, setEditing] = useState(false);
   const [session, setSession] = useState(0);
@@ -38,7 +32,7 @@ export function ProfileScreen() {
 
   return (
     <ScrollView
-      className='flex-1 bg-canvas'
+      className="flex-1 bg-canvas"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
         paddingTop: insets.top + 16,
@@ -47,39 +41,37 @@ export function ProfileScreen() {
         gap: 24,
       }}
     >
-      <Text className='text-[28px] font-extrabold text-ink'>Profile</Text>
+      <Text className="text-[28px] font-extrabold text-ink">Profile</Text>
 
-      <View className='items-center gap-1.5'>
+      <View className="items-center gap-1.5">
         <ProfileAvatar initial={initial} onEdit={openEdit} />
-        <Text className='mt-2 text-[22px] font-extrabold text-ink'>{name}</Text>
-        <Text className='text-sm text-muted'>Let’s stay productive!</Text>
+        {/* No name yet (first run): show a prompt instead of an empty line */}
+        <Text className={`mt-2 text-[22px] font-extrabold ${name ? 'text-ink' : 'text-muted'}`}>
+          {name || 'Add your name'}
+        </Text>
+        <Text className="text-sm text-muted">Let’s stay productive!</Text>
       </View>
 
-      <View className='overflow-hidden rounded-[20px] border border-line bg-card'>
+      <View className="overflow-hidden rounded-[20px] border border-line bg-card">
         <SettingsRow
-          kind='toggle'
+          kind="toggle"
           icon={Moon}
-          label='Dark Mode'
+          label="Dark Mode"
           value={settings.darkMode}
           onValueChange={setDarkMode}
         />
         <SettingsRow
-          kind='toggle'
+          kind="toggle"
           icon={Bell}
-          label='Notifications'
+          label="Notifications"
           value={settings.notificationsEnabled}
           onValueChange={setNotificationsEnabled}
         />
+        <SettingsRow kind="link" icon={Share2} label="Share App" onPress={shareApp} />
         <SettingsRow
-          kind='link'
-          icon={Share2}
-          label='Share App'
-          onPress={shareApp}
-        />
-        <SettingsRow
-          kind='link'
+          kind="link"
           icon={Info}
-          label='About App'
+          label="About App"
           isLast
           onPress={() => router.push('/about')}
         />

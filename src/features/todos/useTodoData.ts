@@ -1,25 +1,20 @@
 import { useMemo, useState } from 'react';
 
-import { MOCK_TODO_CATEGORIES, MOCK_TODO_TASKS } from '../../data/mockTodos';
+import { useAppData } from '../../context/AppDataContext';
 import type { Category, Task } from '../../types';
 import {
   buildDateStrip,
   taskDateKey,
   toDateKey,
 } from '../../utils/todoDateUtils';
-
-import type { TodoCounts, TodoFilter } from './types';
 import { groupTasksByTimeOfDay } from './groupTasks';
+import type { TodoCounts, TodoFilter } from './types';
 
-/**
- * The only data seam for the Todos screen.
- * When storage lands, replace the two TODO(storage) sources and nothing else.
- */
+/** The data seam for the Todos screen. Tasks and categories now come from saved storage. */
 export function useTodosData() {
-  // TODO(storage): replace with persisted tasks
-  const [tasks, setTasks] = useState<Task[]>(MOCK_TODO_TASKS);
-  // TODO(storage): replace with persisted categories
-  const categories: Category[] = MOCK_TODO_CATEGORIES;
+  const { data, toggleTask, deleteTask } = useAppData();
+  const tasks = data.tasks;
+  const categories = data.categories;
 
   const days = useMemo(() => buildDateStrip(new Date()), []);
   const [selectedDateKey, setSelectedDateKey] = useState(() =>
@@ -53,24 +48,6 @@ export function useTodosData() {
 
   const getCategory = (task: Task): Category | undefined =>
     categories.find((c) => c.id === task.categoryId);
-
-  const toggleTask = (id: string) => {
-    const now = new Date().toISOString();
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              completedAt: t.completedAt ? undefined : now,
-              updatedAt: now,
-            }
-          : t,
-      ),
-    );
-  };
-
-  const deleteTask = (id: string) =>
-    setTasks((prev) => prev.filter((t) => t.id !== id));
 
   return {
     days,

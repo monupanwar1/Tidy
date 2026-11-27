@@ -1,19 +1,13 @@
 import { useMemo, useState } from 'react';
 
-import { MOCK_STATS_TASKS } from '../../data/mockStats';
-import type { Task } from '../../types';
-
-import type { StatsRange } from './types';
+import { useAppData } from '../../context/AppDataContext';
 import { computeStats } from './computeStats';
+import type { StatsRange } from './types';
 
-/**
- * The only data seam for the Stats screen. Stats are read-only and derived.
- * When storage lands, replace the TODO(storage) source and nothing else.
- */
+/** The data seam for the Stats screen. Stats are read-only and derived from saved tasks. */
 export function useStatsData() {
-  // TODO(storage): replace with persisted tasks.
-  // To preview the empty state, import MOCK_STATS_TASKS_EMPTY and use it here.
-  const tasks: Task[] = MOCK_STATS_TASKS;
+  const { data } = useAppData();
+  const tasks = data.tasks;
 
   const today = useMemo(() => new Date(), []);
   const [range, setRange] = useState<StatsRange>('week');
