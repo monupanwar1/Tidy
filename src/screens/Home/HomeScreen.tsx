@@ -1,7 +1,10 @@
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useHomeData } from '../../features/home/useHomeData';
+import { useAppData } from '../../context/AppDataContext';
+import { useMemo, useCallback } from 'react';
+import { isSameDay } from '../../utils/dateUtils';
+import { useRouter } from 'expo-router';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { ProgressCard } from '@/components/home/ProgressCard';
 import { SectionHeader } from '@/components/common/SectionHeader';
@@ -11,15 +14,41 @@ import { TaskRow } from '@/components/tasks/TaskRow';
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const {
-    profile,
-    progress,
-    categorySummaries,
-    upcoming,
-    toggleTask,
-    getCategory,
-    hasUnreadNotifications,
-  } = useHomeData();
+  const router = useRouter();
+  const { data, toggleTask, unreadNotificationCount } = useAppData();
+  const { profile, tasks, categories, notifications } = data;
+
+  const getCategory = useCallback((id?: string) => categories.find((c) => c.id === id), [categories]);
+
+  const todaysTasks = useMemo(() => {
+    const now = new Date();
+    return tasks.filter((t) => t.dueAt && isSameDay(new Date(t.dueAt), now));
+  }, [tasks]);
+
+  const progress = useMemo(() => {
+    const total = todaysTasks.length;
+    const done = todaysTasks.filter((t) => t.completedAt).length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    return { total, done, percent };
+  }, [todaysTasks]);
+
+  const categorySummaries = useMemo(() =>
+    categories.map((category) => ({
+      category,
+      count: todaysTasks.filter((t) => t.categoryId === category.id).length,
+    })),
+    [categories, todaysTasks]
+  );
+
+  const upcoming = useMemo(() =>
+    todaysTasks
+      .filter((t) => !t.completedAt)
+      .sort((a, b) => (a.dueAt ?? '').localeCompare(b.dueAt ?? ''))
+      .slice(0, 3),
+    [todaysTasks]
+  );
+
+  const hasUnreadNotifications = unreadNotificationCount > 0;
 
   // Navigation is wired in later features (notifications, add task, todos, task details).
   return (
@@ -78,7 +107,7 @@ export function HomeScreen() {
         </View>
       </ScrollView>
 
-      <AddFab onPress={() => {}} />
+      <AddFab onPress={() => router.push('/add-task')} />
     </View>
   );
 }
