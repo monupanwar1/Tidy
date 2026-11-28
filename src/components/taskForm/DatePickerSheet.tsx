@@ -1,12 +1,12 @@
-
+// DatePickerSheet component for selecting a date
+import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { BottomSheet } from '../common/BottomSheet';
-import { useColorToken } from '../../hooks/useColorToken';
+import { BottomSheet } from '@/components/common/BottomSheet';
+import { useColorToken } from '@/hooks/useColorToken';
 
-import { dateFromKey, toDateKey } from '../../utils/todoDateUtils';
+import { dateFromKey, toDateKey } from '@/utils/todoDateUtils';
 import { buildMonthGrid } from '@/utils/calenderUtils';
 
 const MONTHS_FULL = [
@@ -35,16 +35,11 @@ type DatePickerSheetProps = {
   onClose: () => void;
 };
 
-type CalendarProps = Pick<
-  DatePickerSheetProps,
-  'value' | 'onSelect' | 'onClear'
->;
+type CalendarProps = Pick<DatePickerSheetProps, 'value' | 'onSelect' | 'onClear'>;
 
 function Calendar({ value, onSelect, onClear }: CalendarProps) {
   const ink = useColorToken('--color-ink', '#0f172a');
-
   const start = value ? dateFromKey(value) : new Date();
-
   const [year, setYear] = useState(start.getFullYear());
   const [month, setMonth] = useState(start.getMonth());
 
@@ -52,10 +47,9 @@ function Calendar({ value, onSelect, onClear }: CalendarProps) {
   const cells = buildMonthGrid(year, month);
 
   const go = (delta: number) => {
-    const date = new Date(year, month + delta, 1);
-
-    setYear(date.getFullYear());
-    setMonth(date.getMonth());
+    const d = new Date(year, month + delta, 1);
+    setYear(d.getFullYear());
+    setMonth(d.getMonth());
   };
 
   return (
@@ -70,11 +64,9 @@ function Calendar({ value, onSelect, onClear }: CalendarProps) {
         >
           <ChevronLeft size={22} color={ink} />
         </Pressable>
-
         <Text accessibilityRole="header" className="text-base font-bold text-ink">
           {MONTHS_FULL[month]} {year}
         </Text>
-
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Next month"
@@ -89,9 +81,7 @@ function Calendar({ value, onSelect, onClear }: CalendarProps) {
       <View className="flex-row">
         {WEEKDAY_HEADERS.map((day) => (
           <View key={day} className="flex-1 items-center">
-            <Text className="text-xs font-semibold text-muted">
-              {day}
-            </Text>
+            <Text className="text-xs font-semibold text-muted">{day}</Text>
           </View>
         ))}
       </View>
@@ -100,43 +90,25 @@ function Calendar({ value, onSelect, onClear }: CalendarProps) {
       <View className="flex-row flex-wrap">
         {cells.map((day, index) => {
           if (day === null) {
-            return (
-              <View
-                key={`blank-${index}`}
-                className="h-11 w-[14.2857%]"
-              />
-            );
+            return <View key={`blank-${index}`} className="h-11 w-[14.2857%]" />;
           }
-
           const key = toDateKey(new Date(year, month, day));
           const selected = key === value;
           const isToday = key === todayKey;
-
           return (
-            <View
-              key={key}
-              className="h-11 w-[14.2857%] items-center justify-center"
-            >
+            <View key={key} className="h-11 w-[14.2857%] items-center justify-center">
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 accessibilityLabel={`${day} ${MONTHS_FULL[month]} ${year}${isToday ? ', today' : ''}`}
                 onPress={() => onSelect(key)}
                 className={`h-10 w-10 items-center justify-center rounded-full border ${
-                  selected
-                    ? 'border-primary bg-primary'
-                    : isToday
-                      ? 'border-primary-text'
-                      : 'border-transparent'
+                  selected ? 'border-primary bg-primary' : isToday ? 'border-primary-text' : 'border-transparent'
                 }`}
               >
                 <Text
                   className={`text-[15px] ${
-                    selected
-                      ? 'font-bold text-white'
-                      : isToday
-                        ? 'font-bold text-primary-text'
-                        : 'text-ink'
+                    selected ? 'font-bold text-white' : isToday ? 'font-bold text-primary-text' : 'text-ink'
                   }`}
                 >
                   {day}
@@ -153,34 +125,16 @@ function Calendar({ value, onSelect, onClear }: CalendarProps) {
         onPress={onClear}
         className="min-h-11 items-center justify-center rounded-xl border border-line active:opacity-70"
       >
-        <Text className="text-[15px] font-semibold text-ink">
-          No date
-        </Text>
+        <Text className="text-[15px] font-semibold text-ink">No date</Text>
       </Pressable>
     </View>
   );
 }
 
-export function DatePickerSheet({
-  visible,
-  session,
-  value,
-  onSelect,
-  onClear,
-  onClose,
-}: DatePickerSheetProps) {
+export function DatePickerSheet({ visible, session, value, onSelect, onClear, onClose }: DatePickerSheetProps) {
   return (
-    <BottomSheet
-      visible={visible}
-      title="Choose a date"
-      onClose={onClose}
-    >
-      <Calendar
-        key={session}
-        value={value}
-        onSelect={onSelect}
-        onClear={onClear}
-      />
+    <BottomSheet visible={visible} title="Choose a date" onClose={onClose}>
+      <Calendar key={session} value={value} onSelect={onSelect} onClear={onClear} />
     </BottomSheet>
   );
 }
