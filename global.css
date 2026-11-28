@@ -1,27 +1,74 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
-@theme {
-  --color-primary: #4338ca;
-  --color-primary-dark: #1e1b4b;
-  --color-primary-soft: #eef2ff;
+/*
+ * PASTE INTO global.css.
+ * 1. Delete every --color-* line from your existing @theme { ... } block (keep other tokens there).
+ * 2. Add everything below, after the @import lines.
+ *
+ * Uniwind rule: light and dark MUST define exactly the same variables, or it throws at runtime.
+ * New tokens vs before: primary-text, danger-text, danger-soft, checkbox, placeholder, switch-off.
+ * Use *-text for small text and icons on surfaces, and the plain token for fills behind white text.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-primary: #4338ca;
+      --color-primary-text: #4338ca;
+      --color-primary-dark: #1e1b4b;
+      --color-primary-soft: #eef2ff;
 
-  --color-canvas: #f6f6f9;
-  --color-card: #ffffff;
-  --color-line: #e8e8ef;
+      --color-canvas: #f6f6f9;
+      --color-card: #ffffff;
+      --color-line: #e8e8ef;
+      --color-ink: #0f172a;
+      --color-muted: #5b6270;
 
-  --color-ink: #0f172a;
-  --color-muted: #5b6270;
-  --color-danger: #b91c1c;
-  --color-streak: #c2410c;
+      --color-danger: #b91c1c;
+      --color-danger-text: #b91c1c;
+      --color-danger-soft: #fee2e2;
 
-  --color-work: #3730a3;
-  --color-work-bg: #e0e7ff;
-  --color-personal: #9a3412;
-  --color-personal-bg: #ffedd5;
-  --color-study: #065f46;
-  --color-study-bg: #d1fae5;
+      --color-work: #3730a3;
+      --color-work-bg: #e0e7ff;
+      --color-study: #065f46;
+      --color-study-bg: #d1fae5;
+      --color-health: #9f1239;
+      --color-health-bg: #ffe4e6;
+      --color-personal: #9a3412;
+      --color-personal-bg: #ffedd5;
 
-  --color-health: #9f1239;
-  --color-health-bg: #ffe4e6;
+      --color-checkbox: #8b8fa3;
+      --color-placeholder: #6b7280;
+      --color-switch-off: #d1d5db;
+    }
+    @variant dark {
+      --color-primary: #5457d6;
+      --color-primary-text: #a5b4fc;
+      --color-primary-dark: #312e81;
+      --color-primary-soft: #1d2142;
+
+      --color-canvas: #0b0f19;
+      --color-card: #161b2b;
+      --color-line: #2a3146;
+      --color-ink: #f1f5f9;
+      --color-muted: #9aa3b5;
+
+      --color-danger: #dc2626;
+      --color-danger-text: #f87171;
+      --color-danger-soft: #3b1218;
+
+      --color-work: #a5b4fc;
+      --color-work-bg: #25285a;
+      --color-study: #6ee7b7;
+      --color-study-bg: #12332a;
+      --color-health: #fda4af;
+      --color-health-bg: #3d1520;
+      --color-personal: #fdba74;
+      --color-personal-bg: #3d2412;
+
+      --color-checkbox: #7b8296;
+      --color-placeholder: #8b94a7;
+      --color-switch-off: #3b4256;
+    }
+  }
 }

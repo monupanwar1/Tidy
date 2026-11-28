@@ -83,7 +83,25 @@ export function formatLongDate(key: string): string {
   });
 }
 
+/**
+ * True when the task has a due TIME. A task with a date but no time is stored at local
+ * midnight (00:00:00.000), so exactly midnight means "no time set".
+ * The time picker never offers 12:00 AM, so a real time can't collide with it.
+ */
+export function hasDueTime(task: Task): boolean {
+  if (!task.dueAt) return false;
+  const d = new Date(task.dueAt);
+  return !(
+    d.getHours() === 0 &&
+    d.getMinutes() === 0 &&
+    d.getSeconds() === 0 &&
+    d.getMilliseconds() === 0
+  );
+}
+
 export function isTaskOverdue(task: Task): boolean {
   if (task.completedAt || !task.dueAt) return false;
+  // Date-only tasks are overdue once their day has passed
+  if (!hasDueTime(task)) return taskDateKey(task) < toDateKey(new Date());
   return Date.parse(task.dueAt) < Date.now();
 }

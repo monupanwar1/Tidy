@@ -1,5 +1,5 @@
 import type { Category, CategoryColor, Profile, Task } from '../../types';
-import type { AppData, AppSettings } from './schema';
+import type { AppData, AppSettings, InAppNotification } from './schema';
 
 const CATEGORY_COLORS: readonly string[] = [
   'work',
@@ -45,6 +45,18 @@ function isCategory(v: unknown): v is Category {
   );
 }
 
+function isNotification(v: unknown): v is InAppNotification {
+  return (
+    isObj(v) &&
+    isStr(v.id) &&
+    optStr(v.taskId) &&
+    isStr(v.title) &&
+    isStr(v.body) &&
+    isIso(v.createdAt) &&
+    optIso(v.readAt)
+  );
+}
+
 const isProfile = (v: unknown): v is Profile => isObj(v) && isStr(v.name);
 
 function isSettings(v: unknown): v is AppSettings {
@@ -63,9 +75,11 @@ function isSettings(v: unknown): v is AppSettings {
  */
 export function parseAppData(value: unknown): AppData | null {
   if (!isObj(value)) return null;
-  const { tasks, categories, profile, settings } = value;
+  const { tasks, categories, profile, settings, notifications } = value;
   if (!Array.isArray(tasks) || !tasks.every(isTask)) return null;
   if (!Array.isArray(categories) || !categories.every(isCategory)) return null;
   if (!isProfile(profile) || !isSettings(settings)) return null;
-  return { tasks, categories, profile, settings };
+  if (!Array.isArray(notifications) || !notifications.every(isNotification))
+    return null;
+  return { tasks, categories, profile, settings, notifications };
 }

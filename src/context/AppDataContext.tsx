@@ -9,18 +9,21 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 
-import { loadAppData, saveAppData } from '../services/storage/appStorage';
+import type { Task } from '../types';
 import type { LoadFailure } from '../services/storage/createAppStorage';
-import { createSaveScheduler } from '../services/storage/saveSchedular';
+import { loadAppData, saveAppData } from '../services/storage/appStorage';
+
 import type {
   AppData,
   AppSettings,
+  InAppNotification,
+  NewNotificationInput,
   NewTaskInput,
   TaskPatch,
 } from '../services/storage/schema';
-import type { Task } from '../types';
 import { createId } from '../utils/id';
 import { createInitialState, storeReducer } from './appDataReducer';
+import { createSaveScheduler } from '@/services/storage/saveSchedular';
 
 type AppDataContextValue = {
   status: 'loading' | 'ready' | 'error';
@@ -37,6 +40,12 @@ type AppDataContextValue = {
   deleteTask: (id: string) => void;
   setProfileName: (name: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
+  unreadNotificationCount: number;
+  addNotification: (input: NewNotificationInput) => InAppNotification;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  deleteNotification: (id: string) => void;
+  clearNotifications: () => void;
 };
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
@@ -108,6 +117,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return task;
   };
 
+  const addNotification = (input: NewNotificationInput): InAppNotification => {
+    const notification: InAppNotification = {
+      ...input,
+      id: createId(),
+      createdAt: new Date().toISOString(),
+    };
+    dispatch({ type: 'notification/add', notification });
+    return notification;
+  };
+
   const value: AppDataContextValue = {
     status: state.status,
     data: state.data,
@@ -130,6 +149,22 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     deleteTask: (id) => dispatch({ type: 'task/delete', id }),
     setProfileName: (name) => dispatch({ type: 'profile/setName', name }),
     updateSettings: (patch) => dispatch({ type: 'settings/update', patch }),
+    unreadNotificationCount: state.data.notifications.filter((n) => !n.readAt)
+      .length,
+    addNotification,
+    markNotificationRead: (id) =>
+      dispatch({
+        type: 'notification/markRead',
+        id,
+        now: new Date().toISOString(),
+      }),
+    markAllNotificationsRead: () =>
+      dispatch({
+        type: 'notification/markAllRead',
+        now: new Date().toISOString(),
+      }),
+    deleteNotification: (id) => dispatch({ type: 'notification/delete', id }),
+    clearNotifications: () => dispatch({ type: 'notification/clearAll' }),
   };
 
   return (

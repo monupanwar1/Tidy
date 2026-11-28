@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useColorToken } from '../../hooks/useColorToken';
 import type { Category, Task } from '../../types';
-import { formatTime } from '../../utils/todoDateUtils';
+import { formatTime, hasDueTime } from '../../utils/todoDateUtils';
 import { TODO_CATEGORY_STYLES } from './TodoCategoryStyles';
 
 
@@ -26,7 +26,15 @@ export function TodoRow({
 }: TodoRowProps) {
   const done = Boolean(task.completedAt);
   const muted = useColorToken('--color-muted', '#5b6270');
-  const danger = useColorToken('--color-danger', '#b91c1c');
+  const danger = useColorToken('--color-danger-text', '#b91c1c');
+  const hasTime = hasDueTime(task);
+  const timeLabel = hasTime
+    ? overdue
+      ? `Overdue, ${formatTime(task.dueAt as string)}`
+      : formatTime(task.dueAt as string)
+    : overdue
+      ? 'Overdue'
+      : null;
   const chip = category ? TODO_CATEGORY_STYLES[category.color] : undefined;
 
   return (
@@ -52,7 +60,7 @@ export function TodoRow({
         hitSlop={10}
         onPress={() => onToggle(task.id)}
         className={`h-6 w-6 items-center justify-center rounded-lg ${
-          done ? 'bg-primary' : 'border-2 border-[#8b8fa3]'
+          done ? 'bg-primary' : 'border-2 border-checkbox'
         }`}
       >
         {done ? <Check size={14} strokeWidth={3} color='white' /> : null}
@@ -65,7 +73,7 @@ export function TodoRow({
           {task.title}
         </Text>
 
-        {category || task.dueAt ? (
+        {category || timeLabel ? (
           <View className='flex-row flex-wrap items-center gap-x-2.5 gap-y-1'>
             {category && chip ? (
               <View className={`rounded-full px-2.5 py-0.5 ${chip.box}`}>
@@ -74,15 +82,13 @@ export function TodoRow({
                 </Text>
               </View>
             ) : null}
-            {task.dueAt ? (
+            {timeLabel ? (
               <View className='flex-row items-center gap-1'>
                 <Clock size={13} color={overdue ? danger : muted} />
                 <Text
-                  className={`text-xs ${overdue ? 'font-semibold text-danger' : 'text-muted'}`}
+                  className={`text-xs ${overdue ? 'font-semibold text-danger-text' : 'text-muted'}`}
                 >
-                  {overdue
-                    ? `Overdue, ${formatTime(task.dueAt)}`
-                    : formatTime(task.dueAt)}
+                  {timeLabel}
                 </Text>
               </View>
             ) : null}

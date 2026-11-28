@@ -51,6 +51,7 @@ export function createDefaultData(
     tasks: [],
     categories: createDefaultCategories(now),
     profile: { name: '' }, // first-run name entry is Feature 3; Profile shows "Add your name"
+    notifications: [],
     settings: {
       colorScheme: 'light', // system behavior is still undecided in the plan
       notificationsEnabled: true,

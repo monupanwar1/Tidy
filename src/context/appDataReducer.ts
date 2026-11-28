@@ -4,6 +4,7 @@ import { createDefaultData } from '../services/storage/defaults';
 import type {
   AppData,
   AppSettings,
+  InAppNotification,
   TaskPatch,
 } from '../services/storage/schema';
 
@@ -30,7 +31,12 @@ export type StoreAction =
   | { type: 'task/toggle'; id: string; now: string }
   | { type: 'task/delete'; id: string }
   | { type: 'profile/setName'; name: string }
-  | { type: 'settings/update'; patch: Partial<AppSettings> };
+  | { type: 'settings/update'; patch: Partial<AppSettings> }
+  | { type: 'notification/add'; notification: InAppNotification }
+  | { type: 'notification/markRead'; id: string; now: string }
+  | { type: 'notification/markAllRead'; now: string }
+  | { type: 'notification/delete'; id: string }
+  | { type: 'notification/clearAll' };
 
 export function createInitialState(): StoreState {
   return {
@@ -116,5 +122,43 @@ export function storeReducer(
         ...state,
         data: { ...data, settings: { ...data.settings, ...action.patch } },
       };
+    case 'notification/add':
+      return {
+        ...state,
+        data: {
+          ...data,
+          notifications: [action.notification, ...data.notifications],
+        },
+      };
+    case 'notification/markRead':
+      return {
+        ...state,
+        data: {
+          ...data,
+          notifications: data.notifications.map((n) =>
+            n.id === action.id && !n.readAt ? { ...n, readAt: action.now } : n,
+          ),
+        },
+      };
+    case 'notification/markAllRead':
+      return {
+        ...state,
+        data: {
+          ...data,
+          notifications: data.notifications.map((n) =>
+            n.readAt ? n : { ...n, readAt: action.now },
+          ),
+        },
+      };
+    case 'notification/delete':
+      return {
+        ...state,
+        data: {
+          ...data,
+          notifications: data.notifications.filter((n) => n.id !== action.id),
+        },
+      };
+    case 'notification/clearAll':
+      return { ...state, data: { ...data, notifications: [] } };
   }
 }

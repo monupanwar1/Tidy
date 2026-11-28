@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, SectionList, Text, View } from 'react-native';
@@ -9,14 +10,16 @@ import { FilterTabs } from '../../components/todos/FilterTabs';
 import { TodoRow } from '../../components/todos/TodoRow';
 import { TodosEmptyState } from '../../components/todos/TodosEmptyState';
 import type { TodoSection } from '../../features/todos/types';
-import { useTodosData } from '../../features/todos/useTodoData';
+
 import type { Task } from '../../types';
 import { formatLongDate, isTaskOverdue } from '../../utils/todoDateUtils';
+import { useTodosData } from '@/features/todos/useTodoData';
 
 const Separator = () => <View className='h-2.5' />;
 
 export function TodosScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const {
     days,
     selectedDateKey,
@@ -44,9 +47,12 @@ export function TodosScreen() {
     setDialogOpen(false);
   };
 
-  // Placeholders, wired in later features
-  const openAddTask = () => {}; // Feature 5: Add/Edit Task
-  const openTask = (_task: Task) => {}; // Feature 6: task details
+  // New tasks start on the day selected in the date strip
+  const openAddTask = () =>
+    router.push({ pathname: '/add-task', params: { date: selectedDateKey } });
+  // Until a separate details screen exists (Feature 6), tapping a task opens it for editing
+  const openTask = (task: Task) =>
+    router.push({ pathname: '/add-task', params: { id: task.id } });
 
   const leftText =
     counts.all === 0
