@@ -1,35 +1,34 @@
 # Todo App – Current Feature Status
 
 ## Completed
-- Home screen now reads persisted tasks, categories, and profile from AsyncStorage via `useAppData`.
+- Home screen reads persisted tasks, categories, and profile from AsyncStorage via `useAppData`.
 - Dynamic calculations for today’s tasks, progress, category summaries, and upcoming tasks.
 - Navigation wired:
-  - Add‑Task screen reachable via FAB.
-  - Bell icon now opens the Notifications screen.
-- Type‑checked (`npx tsc --noEmit`) – no errors.
+  - Add-Task screen reachable via FAB (`/add-task`).
+  - Bell icon in `HomeHeader` opens the Notifications screen (`/notifications` via `src/app/notifications.tsx`).
+- Theme synchronization & Dark Mode:
+  - Profile Dark Mode toggle updates persisted `colorScheme` (`light` / `dark` / `system`).
+  - `useThemeSync` (`src/hooks/useThemeSync.ts`) and `ThemeSync` (`src/components/common/ThemeSync.tsx`) inside `AppDataProvider` sync `colorScheme` with `Uniwind.setTheme`.
+  - Bottom tab bar (`src/app/(tabs)/_layout.tsx`) uses `useColorToken` for `tabBarStyle` (`--color-card`, `--color-line`) and active/inactive tint colors (`--color-primary-text`, `--color-muted`).
+  - `NotificationScreen` uses `bg-canvas` so it adapts to light/dark themes.
+- Share & Clipboard actions:
+  - `ProfileScreen` `shareApp` uses `Share.share` with an `expo-clipboard` + `Alert` fallback.
+  - `HomeScreen` `shareDailyTasks` formats today’s tasks, copies them to the clipboard via `expo-clipboard`, and shares via `Share.share` (with an `Alert` fallback).
+- Verified with `npx tsc --noEmit` and `npx expo lint` (0 errors, 0 warnings).
 
 ## Next / Missing Features (aligned with build plan)
 
-1. **Notifications Screen** (implemented)
-   - `src/screens/notifications/NotificationScreen.tsx` shows a full‑screen list of `data.notifications`.
-   - Bell icon in `HomeScreen` routes to `/notifications`.
-   - Supports marking a notification as read and clearing all notifications.
-2. **Add‑Task Validation Enhancements**
+1. **Add-Task Validation Enhancements**
    - Add UI feedback for required fields (title, category).
-   - Auto‑focus on title after opening.
-3. **Sync UI Refresh after Adding a Task**
-   - Ensure Home screen automatically re‑renders when a new task is added (context already updates, verify).
-4. **Persist Notification Read State**
-   - Implement `markNotificationRead` UI actions (already used in NotificationScreen).
-   - Show unread count badge on bell icon.
-5. **Testing & Lint**
-   - Run `npx expo lint` and add any missing lint fixes.
+   - Auto-focus on title after opening.
+2. **Sync UI Refresh after Adding a Task**
+   - Ensure Home screen automatically re-renders when a new task is added (context already updates, verify).
+3. **Unit Tests**
    - Add unit tests for `useAppData` and Home calculations.
-6. **Documentation**
-   - Update README with new navigation flow.
-   - Add screenshots of Home with persisted data.
+4. **Documentation**
+   - Update `README.md` with current navigation flow and screenshots of Home with persisted data.
 
 ## Build Plan Alignment
 - All changes respect the Expo SDK version (`~58.0.26`) – no new native modules added.
-- Uses `npx expo install` for any future dependencies (e.g., notification UI library).
-- Follows Expo Router conventions (`src/app/` routes, `_layout.tsx` unchanged).
+- Uses `npx expo install` for any future dependencies.
+- Follows Expo Router conventions (`src/app/` routes, `src/app/_layout.tsx` wraps routes with `AppDataProvider`, `ThemeSync`, and `StorageGate`).
