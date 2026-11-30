@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
 import { useColorToken } from '@/hooks/useColorToken';
+import { hapticSelection } from '@/utils/haptics';
 
 export default function TabLayout() {
   const cardBg = useColorToken('--color-card', '#ffffff');
@@ -11,6 +12,9 @@ export default function TabLayout() {
 
   return (
     <Tabs
+      screenListeners={{
+        tabPress: () => hapticSelection(),
+      }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: activeColor,

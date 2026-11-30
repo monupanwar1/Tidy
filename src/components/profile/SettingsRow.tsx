@@ -2,6 +2,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Pressable, Switch, Text, View } from 'react-native';
 
 import { useColorToken } from '../../hooks/useColorToken';
+import { hapticLight, hapticSelection } from '../../utils/haptics';
 
 type CommonProps = {
   icon: LucideIcon;
@@ -44,7 +45,10 @@ export function SettingsRow(props: ToggleRowProps | LinkRowProps) {
         <Switch
           accessibilityLabel={label}
           value={props.value}
-          onValueChange={props.onValueChange}
+          onValueChange={(next) => {
+            hapticSelection();
+            props.onValueChange(next);
+          }}
           trackColor={{ false: '#d1d5db', true: primary }}
           thumbColor='#ffffff'
         />
@@ -56,7 +60,10 @@ export function SettingsRow(props: ToggleRowProps | LinkRowProps) {
     <Pressable
       accessibilityRole='button'
       accessibilityLabel={label}
-      onPress={props.onPress}
+      onPress={() => {
+        hapticLight();
+        props.onPress();
+      }}
       className={`${rowClass} active:opacity-70`}
     >
       {content}

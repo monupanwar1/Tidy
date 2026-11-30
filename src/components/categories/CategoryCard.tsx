@@ -1,5 +1,6 @@
 import { Pressable, Text } from 'react-native';
 import { Category } from '../../types';
+import { hapticLight } from '../../utils/haptics';
 import { Icon } from '../common/Icon';
 import { getCategoryIcon } from './categoryIcons';
 import { getCategoryStyle } from './categoryStyles';
@@ -12,7 +13,10 @@ export function CategoryCard({ category, count, onPress }: Props) {
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        hapticLight();
+        onPress?.();
+      }}
       accessibilityRole='button'
       accessibilityLabel={`${category.name}, ${label}`}
       className={`w-[48%] gap-0.5 rounded-2xl p-3.5 active:opacity-80 ${style.tint}`}

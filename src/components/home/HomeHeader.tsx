@@ -1,5 +1,6 @@
 import { Bell, Share2 } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { hapticLight } from '../../utils/haptics';
 import { Icon } from '../common/Icon';
 
 type Props = {
@@ -21,7 +22,10 @@ export function HomeHeader({ name, hasUnread, onBellPress, onSharePress }: Props
         </Text>
       </View>
       <Pressable
-        onPress={onSharePress}
+        onPress={() => {
+          hapticLight();
+          onSharePress?.();
+        }}
         hitSlop={10}
         className='p-1 mr-2'
         accessibilityRole='button'
@@ -30,7 +34,10 @@ export function HomeHeader({ name, hasUnread, onBellPress, onSharePress }: Props
         <Icon icon={Share2} size={26} color='--color-ink' />
       </Pressable>
       <Pressable
-        onPress={onBellPress}
+        onPress={() => {
+          hapticLight();
+          onBellPress?.();
+        }}
         hitSlop={10}
         className='p-1'
         accessibilityRole='button'

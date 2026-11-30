@@ -14,6 +14,13 @@
 - Share & Clipboard actions:
   - `ProfileScreen` `shareApp` uses `Share.share` with an `expo-clipboard` + `Alert` fallback.
   - `HomeScreen` `shareDailyTasks` formats today’s tasks, copies them to the clipboard via `expo-clipboard`, and shares via `Share.share` (with an `Alert` fallback).
+- Haptic feedback (`expo-haptics`):
+  - Added platform-safe `src/utils/haptics.ts` (`hapticLight`, `hapticMedium`, `hapticSelection`, `hapticSuccess`, `hapticWarning`, `hapticError`).
+  - Wired across task toggles/deletes (`AppDataContext`), tab bar (`(tabs)/_layout.tsx`), FAB, header actions, category cards, filter/range tabs, chip groups, task form validation/submit, settings toggles, and notifications screen.
+- Mobile home-screen & local notifications (`expo-notifications`):
+  - Added `src/services/notifications/localNotifications.ts` with foreground notification handler, Android `'reminders'` channel, permission requests, per-task `reminderAt` scheduling/cancellation, and `sendTestNotification`.
+  - Added `NotificationSync` (`src/components/common/NotificationSync.tsx`) in `src/app/_layout.tsx` to sync scheduled reminders, record received notifications in the in-app inbox, and navigate to `/notifications` on tap.
+  - Added `"expo-notifications"` plugin to `app.json` and a **Send Test Notification** button in `NotificationScreen`.
 - Verified with `npx tsc --noEmit` and `npx expo lint` (0 errors, 0 warnings).
 
 ## Next / Missing Features (aligned with build plan)

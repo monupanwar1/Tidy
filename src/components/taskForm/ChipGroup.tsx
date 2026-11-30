@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
+import { hapticSelection } from '../../utils/haptics';
 
 type ChipOption = { key: string; label: string };
 
@@ -28,7 +29,10 @@ export function ChipGroup({
             accessibilityRole='button'
             accessibilityState={{ selected, disabled: Boolean(disabled) }}
             disabled={disabled}
-            onPress={() => onChange(o.key)}
+            onPress={() => {
+              hapticSelection();
+              onChange(o.key);
+            }}
             className={`min-h-11 items-center justify-center rounded-full border px-4 active:opacity-80 ${
               selected ? 'border-primary bg-primary' : 'border-line bg-card'
             }`}

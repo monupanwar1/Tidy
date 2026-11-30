@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import type { StatsRange } from '../../features/stats/types';
+import { hapticSelection } from '../../utils/haptics';
 
 const RANGES: { key: StatsRange; label: string }[] = [
   { key: 'week', label: 'This Week' },
@@ -23,7 +24,10 @@ export function RangeTabs({ value, onChange }: RangeTabsProps) {
             key={r.key}
             accessibilityRole='button'
             accessibilityState={{ selected }}
-            onPress={() => onChange(r.key)}
+            onPress={() => {
+              hapticSelection();
+              onChange(r.key);
+            }}
             className={`min-h-11 items-center justify-center rounded-full border px-4 active:opacity-80 ${
               selected ? 'border-primary bg-primary' : 'border-line bg-card'
             }`}

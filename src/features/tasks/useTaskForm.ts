@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useAppData } from '../../context/AppDataContext';
+import { hapticError, hapticSuccess } from '../../utils/haptics';
 import { toDateKey } from '../../utils/todoDateUtils';
 import {
   buildDueAt,
@@ -63,6 +64,7 @@ export function useTaskForm(params: Params) {
   const submit = (): boolean => {
     const error = validateTitle(title);
     if (error) {
+      hapticError();
       setTitleError(error);
       return false;
     }
@@ -76,6 +78,7 @@ export function useTaskForm(params: Params) {
     };
     if (editing) updateTask(editing.id, fields);
     else addTask(fields);
+    hapticSuccess();
     return true;
   };
 

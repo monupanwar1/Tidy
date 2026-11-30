@@ -22,6 +22,7 @@ import type {
   TaskPatch,
 } from '../services/storage/schema';
 import { createId } from '../utils/id';
+import { hapticLight, hapticMedium, hapticSuccess } from '../utils/haptics';
 import { createInitialState, storeReducer } from './appDataReducer';
 import { createSaveScheduler } from '@/services/storage/saveSchedular';
 
@@ -144,9 +145,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         patch,
         now: new Date().toISOString(),
       }),
-    toggleTask: (id) =>
-      dispatch({ type: 'task/toggle', id, now: new Date().toISOString() }),
-    deleteTask: (id) => dispatch({ type: 'task/delete', id }),
+    toggleTask: (id) => {
+      const task = state.data.tasks.find((t) => t.id === id);
+      if (task && !task.completedAt) hapticSuccess();
+      else hapticLight();
+      dispatch({ type: 'task/toggle', id, now: new Date().toISOString() });
+    },
+    deleteTask: (id) => {
+      hapticMedium();
+      dispatch({ type: 'task/delete', id });
+    },
     setProfileName: (name) => dispatch({ type: 'profile/setName', name }),
     updateSettings: (patch) => dispatch({ type: 'settings/update', patch }),
     unreadNotificationCount: state.data.notifications.filter((n) => !n.readAt)

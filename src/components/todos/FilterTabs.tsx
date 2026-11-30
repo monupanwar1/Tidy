@@ -1,4 +1,5 @@
 import { TodoCounts, TodoFilter } from '@/features/todos/types';
+import { hapticSelection } from '@/utils/haptics';
 import { Pressable, Text, View } from 'react-native';
 
 const FILTERS: { key: TodoFilter; label: string }[] = [
@@ -24,7 +25,10 @@ export function FilterTabs({ value, counts, onChange }: FilterTabsProps) {
             accessibilityRole='button'
             accessibilityState={{ selected }}
             accessibilityLabel={`${f.label}, ${counts[f.key]} tasks`}
-            onPress={() => onChange(f.key)}
+            onPress={() => {
+              hapticSelection();
+              onChange(f.key);
+            }}
             className={`min-h-11 flex-1 items-center justify-center rounded-[10px] ${
               selected ? 'bg-card' : ''
             }`}

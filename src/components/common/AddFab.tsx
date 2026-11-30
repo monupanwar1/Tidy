@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react-native';
 import { Pressable } from 'react-native';
+import { hapticMedium } from '../../utils/haptics';
 import { Icon } from './Icon';
 
 type Props = { onPress?: () => void };
@@ -7,7 +8,10 @@ type Props = { onPress?: () => void };
 export function AddFab({ onPress }: Props) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        hapticMedium();
+        onPress?.();
+      }}
       accessibilityRole='button'
       accessibilityLabel='Add task'
       className='absolute bottom-5 right-5 h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg active:opacity-80'

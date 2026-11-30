@@ -1,4 +1,5 @@
 import { useAppData } from '../../context/AppDataContext';
+import { ensureNotificationPermissions } from '../../services/notifications/localNotifications';
 import { getInitial, normalizeName } from './profileUtils';
 
 /** The data seam for the Profile screen. Name and settings now come from saved storage. */
@@ -23,7 +24,11 @@ export function useProfileData() {
     updateName,
     setDarkMode: (dark: boolean) =>
       updateSettings({ colorScheme: dark ? 'dark' : 'light' }),
-    setNotificationsEnabled: (enabled: boolean) =>
-      updateSettings({ notificationsEnabled: enabled }),
+    setNotificationsEnabled: async (enabled: boolean) => {
+      if (enabled) {
+        await ensureNotificationPermissions();
+      }
+      updateSettings({ notificationsEnabled: enabled });
+    },
   };
 }
