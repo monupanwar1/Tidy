@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react-native';
+import { Bell, Share2 } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '../common/Icon';
 
@@ -6,9 +6,10 @@ type Props = {
   name: string;
   hasUnread: boolean;
   onBellPress?: () => void;
+  onSharePress?: () => void;
 };
 
-export function HomeHeader({ name, hasUnread, onBellPress }: Props) {
+export function HomeHeader({ name, hasUnread, onBellPress, onSharePress }: Props) {
   return (
     <View className='flex-row items-start justify-between'>
       <View className='flex-1 pr-3'>
@@ -19,6 +20,15 @@ export function HomeHeader({ name, hasUnread, onBellPress }: Props) {
           Stay productive today!
         </Text>
       </View>
+      <Pressable
+        onPress={onSharePress}
+        hitSlop={10}
+        className='p-1 mr-2'
+        accessibilityRole='button'
+        accessibilityLabel='Share app'
+      >
+        <Icon icon={Share2} size={26} color='--color-ink' />
+      </Pressable>
       <Pressable
         onPress={onBellPress}
         hitSlop={10}

@@ -1,7 +1,8 @@
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppData } from '../../context/AppDataContext';
+import * as Clipboard from 'expo-clipboard';
+import { Share } from 'react-native';
 import { useMemo, useCallback } from 'react';
 import { isSameDay } from '../../utils/dateUtils';
 import { useRouter } from 'expo-router';
@@ -60,7 +61,7 @@ export function HomeScreen() {
         <HomeHeader
           name={profile.name}
           hasUnread={hasUnreadNotifications}
-          onBellPress={() => {}}
+          onSharePress={shareApp}
         />
 
         <View className='mt-5'>
