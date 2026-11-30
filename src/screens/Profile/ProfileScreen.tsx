@@ -1,7 +1,8 @@
+import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { Bell, Info, Moon, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EditNameDialog } from '../../components/profile/EditNameDialog';
@@ -27,8 +28,19 @@ export function ProfileScreen() {
     if (updateName(next)) setEditing(false);
   };
 
-  // Placeholder: "Share App" is in the design but not in the build plan, and there is no store link yet
-  const shareApp = () => {};
+  const shareApp = async () => {
+    const message =
+      'Stay productive with Todo App! Track your daily tasks, streaks, and progress.';
+    try {
+      await Share.share({
+        title: 'Todo App',
+        message,
+      });
+    } catch {
+      await Clipboard.setStringAsync(message);
+      Alert.alert('Copied to clipboard', 'Share message copied to your clipboard.');
+    }
+  };
 
   return (
     <ScrollView

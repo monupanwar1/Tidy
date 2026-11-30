@@ -30,7 +30,7 @@ export default function NotificationScreen() {
   );
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: '#fff' }}>
+    <View className="flex-1 bg-canvas" style={{ paddingTop: insets.top }}>
       <View className="flex-row justify-between items-center px-4 py-3 border-b border-line">
         <Pressable onPress={() => router.back()} accessibilityLabel="Back">
           <Text className="text-primary font-bold">Back</Text>

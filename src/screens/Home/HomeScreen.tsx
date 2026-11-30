@@ -1,8 +1,7 @@
-import { ScrollView, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { Alert, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import * as Clipboard from 'expo-clipboard';
-import { Share } from 'react-native';
 import { useMemo, useCallback } from 'react';
 import { isSameDay } from '../../utils/dateUtils';
 import { useRouter } from 'expo-router';
@@ -12,12 +11,13 @@ import { SectionHeader } from '@/components/common/SectionHeader';
 import { CategoryGrid } from '@/components/categories/CategoryGrid';
 import { AddFab } from '@/components/common/AddFab';
 import { TaskRow } from '@/components/tasks/TaskRow';
+import { useAppData } from '@/context/AppDataContext'; // added import
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { data, toggleTask, unreadNotificationCount } = useAppData();
-  const { profile, tasks, categories, notifications } = data;
+  const { profile, tasks, categories } = data;
 
   const getCategory = useCallback((id?: string) => categories.find((c) => c.id === id), [categories]);
 
@@ -51,6 +51,29 @@ export function HomeScreen() {
 
   const hasUnreadNotifications = unreadNotificationCount > 0;
 
+  const shareDailyTasks = async () => {
+    const lines = todaysTasks.map(
+      (t) => `${t.completedAt ? '[x]' : '[ ]'} ${t.title}`,
+    );
+    const summary =
+      todaysTasks.length === 0
+        ? "Today's Tasks: No tasks scheduled for today."
+        : `Today's Tasks (${progress.done}/${progress.total} done)\n${lines.join('\n')}`;
+
+    await Clipboard.setStringAsync(summary);
+    try {
+      await Share.share({
+        title: "Today's Tasks",
+        message: summary,
+      });
+    } catch {
+      Alert.alert(
+        'Copied to clipboard',
+        "Today's tasks were copied to your clipboard.",
+      );
+    }
+  };
+
   // Navigation is wired in later features (notifications, add task, todos, task details).
   return (
     <View className='flex-1 bg-canvas' style={{ paddingTop: insets.top }}>
@@ -61,7 +84,8 @@ export function HomeScreen() {
         <HomeHeader
           name={profile.name}
           hasUnread={hasUnreadNotifications}
-          onSharePress={shareApp}
+          onBellPress={() => router.push('/notifications')}
+          onSharePress={shareDailyTasks}
         />
 
         <View className='mt-5'>
@@ -84,7 +108,7 @@ export function HomeScreen() {
             {upcoming.length === 0 ? (
               <View className='items-center gap-1 py-6'>
                 <Text className='text-[15px] font-semibold text-ink'>
-                  You're all caught up
+                  You&apos;re all caught up
                 </Text>
                 <Text className='text-xs font-medium text-muted'>
                   Tap + to add a task for today.

@@ -1,18 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
-const COLORS = {
-  primary: '#6C35E8',
-  inactive: '#77758A',
-};
+import { useColorToken } from '@/hooks/useColorToken';
 
 export default function TabLayout() {
+  const cardBg = useColorToken('--color-card', '#ffffff');
+  const borderLine = useColorToken('--color-line', '#e8e8ef');
+  const activeColor = useColorToken('--color-primary-text', '#4338ca');
+  const inactiveColor = useColorToken('--color-muted', '#5b6270');
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.inactive,
+        tabBarActiveTintColor: activeColor,
+        tabBarInactiveTintColor: inactiveColor,
+        tabBarStyle: {
+          backgroundColor: cardBg,
+          borderTopColor: borderLine,
+        },
       }}
     >
       <Tabs.Screen
@@ -23,7 +29,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'home' : 'home-outline'}
               size={size}
-              color={focused ? COLORS.primary : COLORS.inactive}
+              color={focused ? activeColor : inactiveColor}
             />
           ),
         }}
@@ -37,7 +43,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'checkbox' : 'checkbox-outline'}
               size={size}
-              color={focused ? COLORS.primary : COLORS.inactive}
+              color={focused ? activeColor : inactiveColor}
             />
           ),
         }}
@@ -51,7 +57,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'bar-chart' : 'bar-chart-outline'}
               size={size}
-              color={focused ? COLORS.primary : COLORS.inactive}
+              color={focused ? activeColor : inactiveColor}
             />
           ),
         }}
@@ -65,7 +71,7 @@ export default function TabLayout() {
             <Ionicons
               name={focused ? 'person' : 'person-outline'}
               size={size}
-              color={focused ? COLORS.primary : COLORS.inactive}
+              color={focused ? activeColor : inactiveColor}
             />
           ),
         }}

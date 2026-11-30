@@ -15,7 +15,7 @@ export function ProgressCard({ done, total, percent }: Props) {
     >
       <ProgressRing percent={percent} />
       <View className='flex-1'>
-        <Text className='text-[17px] font-bold text-ink'>Today's Progress</Text>
+        <Text className='text-[17px] font-bold text-ink'>Today&apos;s Progress</Text>
         <Text className='mt-1 text-sm text-muted'>{summary}</Text>
         <View className='mt-3 h-1.5 overflow-hidden rounded-full bg-primary/15'>
           <View
