@@ -11,9 +11,10 @@ import { TodoRow } from '../../components/todos/TodoRow';
 import { TodosEmptyState } from '../../components/todos/TodosEmptyState';
 import type { TodoSection } from '../../features/todos/types';
 
+import { useTodosData } from '@/features/todos/useTodoData';
+import { hapticLight, hapticMedium, hapticSelection } from '@/utils/haptics';
 import type { Task } from '../../types';
 import { formatLongDate, isTaskOverdue } from '../../utils/todoDateUtils';
-import { useTodosData } from '@/features/todos/useTodoData';
 
 const Separator = () => <View className='h-2.5' />;
 
@@ -38,21 +39,30 @@ export function TodosScreen() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const requestDelete = (task: Task) => {
+    hapticMedium();
     setTarget(task);
     setDialogOpen(true);
   };
 
   const confirmDelete = () => {
     if (target) deleteTask(target.id);
+    hapticMedium();
     setDialogOpen(false);
   };
 
+  const handleDateSelect = (dateKey: string) => {
+    if (dateKey === selectedDateKey) return;
+    hapticSelection();
+    selectDate(dateKey);
+  };
   // New tasks start on the day selected in the date strip
-  const openAddTask = () =>
-    router.push({ pathname: '/add-task', params: { date: selectedDateKey } });
+  const openAddTask = () => hapticLight();
+  router.push({ pathname: '/add-task', params: { date: selectedDateKey } });
   // Until a separate details screen exists (Feature 6), tapping a task opens it for editing
-  const openTask = (task: Task) =>
+  const openTask = (task: Task) => {
+    hapticLight();
     router.push({ pathname: '/add-task', params: { id: task.id } });
+  };
 
   const leftText =
     counts.all === 0
@@ -86,7 +96,7 @@ export function TodosScreen() {
           days={days}
           selectedKey={selectedDateKey}
           markedKeys={markedDateKeys}
-          onSelect={selectDate}
+          onSelect={handleDateSelect}
         />
 
         <View className='px-5'>
