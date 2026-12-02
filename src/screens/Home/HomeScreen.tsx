@@ -2,16 +2,16 @@ import * as Clipboard from 'expo-clipboard';
 import { Alert, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useMemo, useCallback } from 'react';
-import { isSameDay } from '../../utils/dateUtils';
-import { useRouter } from 'expo-router';
-import { HomeHeader } from '@/components/home/HomeHeader';
-import { ProgressCard } from '@/components/home/ProgressCard';
-import { SectionHeader } from '@/components/common/SectionHeader';
 import { CategoryGrid } from '@/components/categories/CategoryGrid';
 import { AddFab } from '@/components/common/AddFab';
+import { SectionHeader } from '@/components/common/SectionHeader';
+import { HomeHeader } from '@/components/home/HomeHeader';
+import { ProgressCard } from '@/components/home/ProgressCard';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { useAppData } from '@/context/AppDataContext'; // added import
+import { useRouter } from 'expo-router';
+import { useCallback, useMemo } from 'react';
+import { isSameDay } from '../../utils/dateUtils';
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -19,7 +19,10 @@ export function HomeScreen() {
   const { data, toggleTask, unreadNotificationCount } = useAppData();
   const { profile, tasks, categories } = data;
 
-  const getCategory = useCallback((id?: string) => categories.find((c) => c.id === id), [categories]);
+  const getCategory = useCallback(
+    (id?: string) => categories.find((c) => c.id === id),
+    [categories],
+  );
 
   const todaysTasks = useMemo(() => {
     const now = new Date();
@@ -33,20 +36,22 @@ export function HomeScreen() {
     return { total, done, percent };
   }, [todaysTasks]);
 
-  const categorySummaries = useMemo(() =>
-    categories.map((category) => ({
-      category,
-      count: todaysTasks.filter((t) => t.categoryId === category.id).length,
-    })),
-    [categories, todaysTasks]
+  const categorySummaries = useMemo(
+    () =>
+      categories.map((category) => ({
+        category,
+        count: todaysTasks.filter((t) => t.categoryId === category.id).length,
+      })),
+    [categories, todaysTasks],
   );
 
-  const upcoming = useMemo(() =>
-    todaysTasks
-      .filter((t) => !t.completedAt)
-      .sort((a, b) => (a.dueAt ?? '').localeCompare(b.dueAt ?? ''))
-      .slice(0, 3),
-    [todaysTasks]
+  const upcoming = useMemo(
+    () =>
+      todaysTasks
+        .filter((t) => !t.completedAt)
+        .sort((a, b) => (a.dueAt ?? '').localeCompare(b.dueAt ?? ''))
+        .slice(0, 3),
+    [todaysTasks],
   );
 
   const hasUnreadNotifications = unreadNotificationCount > 0;
@@ -93,7 +98,7 @@ export function HomeScreen() {
         </View>
 
         <View className='mt-6'>
-          <SectionHeader title='Categories' onSeeAll={() => {}} />
+          <SectionHeader title='Categories' />
           <View className='mt-3.5'>
             <CategoryGrid
               items={categorySummaries}
@@ -103,7 +108,7 @@ export function HomeScreen() {
         </View>
 
         <View className='mt-6'>
-          <SectionHeader title='Upcoming Tasks' onSeeAll={() => {}} />
+          <SectionHeader title='Upcoming Tasks' />
           <View className='mt-1'>
             {upcoming.length === 0 ? (
               <View className='items-center gap-1 py-6'>
