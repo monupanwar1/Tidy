@@ -56,8 +56,10 @@ export function TodosScreen() {
     selectDate(dateKey);
   };
   // New tasks start on the day selected in the date strip
-  const openAddTask = () => hapticLight();
-  router.push({ pathname: '/add-task', params: { date: selectedDateKey } });
+  const openAddTask = () => {
+    hapticLight();
+    router.push({ pathname: '/add-task', params: { date: selectedDateKey } });
+  };
   // Until a separate details screen exists (Feature 6), tapping a task opens it for editing
   const openTask = (task: Task) => {
     hapticLight();
