@@ -1,74 +1,182 @@
+
 @import 'tailwindcss';
 @import 'uniwind';
 
-/*
- * PASTE INTO global.css.
- * 1. Delete every --color-* line from your existing @theme { ... } block (keep other tokens there).
- * 2. Add everything below, after the @import lines.
- *
- * Uniwind rule: light and dark MUST define exactly the same variables, or it throws at runtime.
- * New tokens vs before: primary-text, danger-text, danger-soft, checkbox, placeholder, switch-off.
- * Use *-text for small text and icons on surfaces, and the plain token for fills behind white text.
- */
+/* =========================================
+   TIDY — THEME SYSTEM
+========================================= */
+
 @layer theme {
   :root {
     @variant light {
-      --color-primary: #4338ca;
-      --color-primary-text: #4338ca;
-      --color-primary-dark: #1e1b4b;
-      --color-primary-soft: #eef2ff;
+      /* Brand */
+      --color-primary: #5B4BDB;
+      --color-primary-text: #5B4BDB;
+      --color-primary-dark: #35268F;
+      --color-primary-soft: #EFEDFF;
 
-      --color-canvas: #f6f6f9;
-      --color-card: #ffffff;
-      --color-line: #e8e8ef;
-      --color-ink: #0f172a;
-      --color-muted: #5b6270;
+      /* Surfaces */
+      --color-canvas: #F7F6FB;
+      --color-card: #FFFFFF;
+      --color-line: #E8E4F2;
+      --color-ink: #17152B;
+      --color-muted: #77738C;
 
-      --color-danger: #b91c1c;
-      --color-danger-text: #b91c1c;
-      --color-danger-soft: #fee2e2;
+      /* Status */
+      --color-danger: #DC4545;
+      --color-danger-text: #D83D48;
+      --color-danger-soft: #FFF0F0;
 
-      --color-work: #3730a3;
-      --color-work-bg: #e0e7ff;
-      --color-study: #065f46;
-      --color-study-bg: #d1fae5;
-      --color-health: #9f1239;
-      --color-health-bg: #ffe4e6;
-      --color-personal: #9a3412;
-      --color-personal-bg: #ffedd5;
+      /* Categories */
+      --color-work: #6353D9;
+      --color-work-bg: #EFEDFF;
 
-      --color-checkbox: #8b8fa3;
-      --color-placeholder: #6b7280;
-      --color-switch-off: #d1d5db;
+      --color-study: #16866B;
+      --color-study-bg: #E3F7F0;
+
+      --color-health: #D34C78;
+      --color-health-bg: #FFF0F5;
+
+      --color-personal: #C47A32;
+      --color-personal-bg: #FFF3E5;
+
+      /* Controls */
+      --color-checkbox: #9892AD;
+      --color-placeholder: #9994AA;
+      --color-switch-off: #D9D5E4;
+
+      /* Pattern colors */
+      --color-pattern: #8B7AE8;
+      --color-pattern-soft: #EAE5FF;
+      --color-pattern-accent: #DCD4FF;
     }
+
     @variant dark {
-      --color-primary: #5457d6;
-      --color-primary-text: #a5b4fc;
-      --color-primary-dark: #312e81;
-      --color-primary-soft: #1d2142;
+      /* Brand */
+      --color-primary: #7969F5;
+      --color-primary-text: #A99BFF;
+      --color-primary-dark: #C0B6FF;
+      --color-primary-soft: #29243F;
 
-      --color-canvas: #0b0f19;
-      --color-card: #161b2b;
-      --color-line: #2a3146;
-      --color-ink: #f1f5f9;
-      --color-muted: #9aa3b5;
+      /* Surfaces */
+      --color-canvas: #11101B;
+      --color-card: #1C1A29;
+      --color-line: #302B43;
+      --color-ink: #F5F3FF;
+      --color-muted: #A6A0BB;
 
-      --color-danger: #dc2626;
-      --color-danger-text: #f87171;
-      --color-danger-soft: #3b1218;
+      /* Status */
+      --color-danger: #E65B68;
+      --color-danger-text: #FF8791;
+      --color-danger-soft: #3B202A;
 
-      --color-work: #a5b4fc;
-      --color-work-bg: #25285a;
-      --color-study: #6ee7b7;
-      --color-study-bg: #12332a;
-      --color-health: #fda4af;
-      --color-health-bg: #3d1520;
-      --color-personal: #fdba74;
-      --color-personal-bg: #3d2412;
+      /* Categories */
+      --color-work: #B0A5FF;
+      --color-work-bg: #302A50;
 
-      --color-checkbox: #7b8296;
-      --color-placeholder: #8b94a7;
-      --color-switch-off: #3b4256;
+      --color-study: #65D6B1;
+      --color-study-bg: #17392F;
+
+      --color-health: #FF91B4;
+      --color-health-bg: #402333;
+
+      --color-personal: #FFC080;
+      --color-personal-bg: #422E1E;
+
+      /* Controls */
+      --color-checkbox: #817B96;
+      --color-placeholder: #89839E;
+      --color-switch-off: #454055;
+
+      /* Pattern colors */
+      --color-pattern: #9B8AFF;
+      --color-pattern-soft: #302A50;
+      --color-pattern-accent: #493C70;
     }
+  }
+}
+
+/* =========================================
+   TIDY — BACKGROUND PATTERNS
+========================================= */
+
+@layer utilities {
+
+  /* 1. Topographic contour background */
+  .tidy-background {
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(
+        circle at 90% 8%,
+        var(--color-pattern-soft) 0,
+        transparent 32%
+      ),
+      repeating-radial-gradient(
+        ellipse at 100% 0%,
+        transparent 0 24px,
+        color-mix(in srgb, var(--color-pattern) 10%, transparent) 25px 26px
+      ),
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--color-pattern) 14%, transparent) 1px,
+        transparent 1.5px
+      );
+    background-size:
+      auto,
+      100% 420px,
+      20px 20px;
+    background-position:
+      center,
+      top right,
+      center;
+    background-repeat:
+      no-repeat,
+      no-repeat,
+      repeat;
+  }
+
+  /* 2. Floating violet orbs */
+  .tidy-background-orbs {
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(
+        circle at 85% 12%,
+        color-mix(in srgb, var(--color-primary) 28%, transparent),
+        transparent 35%
+      ),
+      radial-gradient(
+        circle at 10% 75%,
+        color-mix(in srgb, var(--color-pattern) 16%, transparent),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--color-pattern) 12%, transparent) 1px,
+        transparent 1.5px
+      );
+    background-size:
+      auto,
+      auto,
+      22px 22px;
+    background-repeat:
+      no-repeat,
+      no-repeat,
+      repeat;
+  }
+
+  /* 3. Geometric grid */
+  .tidy-background-grid {
+    background-color: var(--color-canvas);
+    background-image:
+      linear-gradient(
+        color-mix(in srgb, var(--color-pattern) 9%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-pattern) 9%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
   }
 }
