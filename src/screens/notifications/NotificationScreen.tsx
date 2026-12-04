@@ -4,49 +4,82 @@ import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppData } from '../../context/AppDataContext';
-import { sendTestNotification } from '../../services/notifications/localNotifications';
-import { hapticLight, hapticSuccess, hapticWarning } from '../../utils/haptics';
+import { hapticLight } from '../../utils/haptics';
 
 export default function NotificationScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { data, markNotificationRead, clearNotifications } = useAppData();
-  const { notifications, settings } = data;
 
-  const handleTestNotification = async () => {
-    const sent = await sendTestNotification(settings.notificationSoundEnabled);
-    if (sent) {
-      hapticSuccess();
-      Alert.alert(
-        'Notification Scheduled',
-        'A test notification will appear in 2 seconds.',
-      );
-    } else {
-      hapticWarning();
-      Alert.alert(
-        'Notifications Unavailable',
-        'Please allow notifications on your mobile device to see home-screen alerts.',
-      );
-    }
+  const {
+    data,
+    markNotificationRead,
+    markAllNotificationsRead,
+    deleteNotification,
+    clearNotifications,
+  } = useAppData();
+
+  const { notifications } = data;
+
+  const handleClearAll = () => {
+    if (notifications.length === 0) return;
+
+    Alert.alert(
+      'Clear notifications',
+      'Are you sure you want to clear all notifications?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear all',
+          style: 'destructive',
+          onPress: () => {
+            hapticLight();
+            clearNotifications();
+          },
+        },
+      ],
+    );
   };
 
   const renderItem = ({ item }: { item: (typeof notifications)[0] }) => (
     <Pressable
       onPress={() => {
         hapticLight();
-        if (!item.readAt) markNotificationRead(item.id);
+
+        if (!item.readAt) {
+          markNotificationRead(item.id);
+        }
       }}
-      className='flex-row items-center justify-between border-b border-line px-4 py-3'
+      onLongPress={() => {
+        Alert.alert(
+          'Delete notification',
+          'Do you want to delete this notification?',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Delete',
+              style: 'destructive',
+              onPress: () => deleteNotification(item.id),
+            },
+          ],
+        );
+      }}
+      className='flex-row items-center justify-between border-b border-line px-4 py-4'
     >
       <View className='flex-1 pr-3'>
-        <Text className='font-medium text-ink'>{item.title}</Text>
+        <Text className='font-semibold text-ink'>{item.title}</Text>
+
         {item.body ? (
-          <Text className='text-sm text-muted'>{item.body}</Text>
+          <Text className='mt-1 text-sm text-muted'>{item.body}</Text>
         ) : null}
+
+        <Text className='mt-1 text-xs text-muted'>
+          {new Date(item.createdAt).toLocaleString()}
+        </Text>
       </View>
-      {!item.readAt && (
-        <View className='h-2 w-2 rounded-full bg-primary' />
-      )}
+
+      {!item.readAt ? (
+        <View className='h-2.5 w-2.5 rounded-full bg-primary' />
+      ) : null}
     </Pressable>
   );
 
@@ -62,49 +95,56 @@ export default function NotificationScreen() {
         >
           <Text className='font-bold text-primary-text'>Back</Text>
         </Pressable>
+
         <Text className='text-lg font-semibold text-ink'>Notifications</Text>
+
         <Pressable
-          onPress={() => {
-            hapticLight();
-            clearNotifications();
-          }}
+          onPress={handleClearAll}
           accessibilityLabel='Clear all'
+          disabled={notifications.length === 0}
         >
-          <Text className='text-primary-text'>Clear</Text>
+          <Text
+            className={
+              notifications.length > 0 ? 'text-primary-text' : 'text-muted'
+            }
+          >
+            Clear
+          </Text>
         </Pressable>
       </View>
-      {notifications.length === 0 ? (
-        <View className='flex-1 items-center justify-center gap-4 px-6'>
-          <Text className='text-muted'>No notifications</Text>
+
+      {notifications.length > 0 ? (
+        <View className='flex-row justify-end px-4 py-3'>
           <Pressable
-            onPress={() => void handleTestNotification()}
-            accessibilityRole='button'
-            className='min-h-11 items-center justify-center rounded-xl bg-primary px-5 active:opacity-80'
+            onPress={() => {
+              hapticLight();
+              markAllNotificationsRead();
+            }}
           >
-            <Text className='text-sm font-bold text-white'>
-              Send Test Notification
+            <Text className='text-sm font-semibold text-primary-text'>
+              Mark all as read
             </Text>
           </Pressable>
+        </View>
+      ) : null}
+
+      {notifications.length === 0 ? (
+        <View className='flex-1 items-center justify-center gap-2 px-6'>
+          <Text className='text-base font-semibold text-ink'>
+            No notifications
+          </Text>
+
+          <Text className='text-sm text-muted'>
+            Your task reminders will appear here when they are triggered.
+          </Text>
         </View>
       ) : (
         <FlatList
           data={notifications}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
-          contentContainerStyle={{ paddingBottom: 20 }}
-          ListFooterComponent={
-            <View className='items-center pt-4'>
-              <Pressable
-                onPress={() => void handleTestNotification()}
-                accessibilityRole='button'
-                className='min-h-11 items-center justify-center rounded-xl border border-line bg-card px-5 active:opacity-80'
-              >
-                <Text className='text-sm font-semibold text-primary-text'>
-                  Send Test Notification
-                </Text>
-              </Pressable>
-            </View>
-          }
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 24 }}
         />
       )}
     </View>

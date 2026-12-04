@@ -13,8 +13,8 @@ import {
 type IconName = keyof typeof Ionicons.glyphMap;
 
 // Edit these two lines to make the screen yours
-const APP_NAME = 'Todo App';
-const DEVELOPER = 'Your Name';
+const APP_NAME = 'Tidy';
+const DEVELOPER = 'Monu Panwar';
 
 const stack = [
   'Expo',
@@ -87,7 +87,7 @@ export default function About() {
             {APP_NAME}
           </Text>
           <Text className='text-sm text-muted'>
-            Simple, fast task management
+            Plan your day. Stay organized.
           </Text>
         </View>
         <View className='rounded-full bg-primary-soft px-3 py-1'>

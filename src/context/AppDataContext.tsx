@@ -4,10 +4,12 @@ import {
   useContext,
   useEffect,
   useReducer,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
+import * as Notifications from 'expo-notifications';
 
 import type { Task } from '../types';
 import type { LoadFailure } from '../services/storage/createAppStorage';
@@ -21,6 +23,7 @@ import type {
   NewTaskInput,
   TaskPatch,
 } from '../services/storage/schema';
+
 import { createId } from '../utils/id';
 import { hapticLight, hapticMedium, hapticSuccess } from '../utils/haptics';
 import { createInitialState, storeReducer } from './appDataReducer';
@@ -57,23 +60,35 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     undefined,
     createInitialState,
   );
+
   const [saveFailed, setSaveFailed] = useState(false);
+
   const [scheduler] = useState(() =>
     createSaveScheduler(saveAppData, (ok) => setSaveFailed(!ok)),
   );
 
+  // Keep the latest notifications available to notification listeners.
+  const notificationsRef = useRef(state.data.notifications);
+
+  // Prevent duplicate processing during the current app session.
+  const processedIdsRef = useRef(new Set<string>());
+
   const load = useCallback(async () => {
     scheduler.disable();
     dispatch({ type: 'load/start' });
+
     const result = await loadAppData();
+
     if (result.status === 'error') {
       dispatch({
         type: 'load/failure',
         error: { reason: result.reason, message: result.message },
       });
-      return; // saving stays off, so stored data can never be overwritten after a failed read
+      return;
     }
+
     scheduler.enable();
+
     dispatch({
       type: 'load/success',
       data: result.data,
@@ -82,21 +97,21 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     });
   }, [scheduler]);
 
-  // Load once when the app opens
   useEffect(() => {
     void load();
   }, [load]);
 
-  // Save after every change (batched)
   useEffect(() => {
-    if (state.status === 'ready') scheduler.schedule(state.data);
+    if (state.status === 'ready') {
+      scheduler.schedule(state.data);
+    }
   }, [state.status, state.data, scheduler]);
 
-  // Save right away when the app goes to the background, so a quick close loses nothing
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
       if (next !== 'active') void scheduler.flush();
     });
+
     return () => {
       sub.remove();
       void scheduler.flush();
@@ -106,7 +121,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const addTask = (input: NewTaskInput): Task | null => {
     const title = input.title.trim();
     if (!title) return null;
+
     const now = new Date().toISOString();
+
     const task: Task = {
       ...input,
       title,
@@ -114,19 +131,112 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       createdAt: now,
       updatedAt: now,
     };
+
     dispatch({ type: 'task/add', task });
     return task;
   };
 
-  const addNotification = (input: NewNotificationInput): InAppNotification => {
-    const notification: InAppNotification = {
-      ...input,
-      id: createId(),
-      createdAt: new Date().toISOString(),
+  const addNotification = useCallback(
+    (input: NewNotificationInput): InAppNotification => {
+      const notification: InAppNotification = {
+        ...input,
+        id: createId(),
+        createdAt: new Date().toISOString(),
+      };
+
+      dispatch({ type: 'notification/add', notification });
+      return notification;
+    },
+    [],
+  );
+
+  // Keep notification data synchronized with the latest app state.
+  useEffect(() => {
+    notificationsRef.current = state.data.notifications;
+  }, [state.data.notifications]);
+
+  // Listen for task reminders.
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+
+    const saveTriggeredNotification = (
+      notification: Notifications.Notification,
+    ) => {
+      const { title, body, data } = notification.request.content;
+      const taskId = data?.taskId;
+      const notificationId = notification.request.identifier;
+
+      // Ignore test notifications and unrelated notifications.
+      if (typeof taskId !== 'string') return;
+
+      // Avoid processing the same OS notification twice.
+      if (processedIdsRef.current.has(notificationId)) return;
+
+      // One in-app reminder per task.
+      const alreadySaved = notificationsRef.current.some(
+        (item) => item.taskId === taskId,
+      );
+
+      processedIdsRef.current.add(notificationId);
+
+      if (alreadySaved) return;
+
+      const newNotification: NewNotificationInput = {
+        taskId,
+        title: title || 'Task Reminder',
+        body: body || 'Your task reminder has triggered.',
+      };
+
+      const saved = {
+        ...newNotification,
+        id: createId(),
+        createdAt: new Date(notification.date).toISOString(),
+      };
+
+      notificationsRef.current = [...notificationsRef.current, saved];
+
+      dispatch({
+        type: 'notification/add',
+        notification: saved,
+      });
     };
-    dispatch({ type: 'notification/add', notification });
-    return notification;
-  };
+
+    // Reminder received while the app is open.
+    const receivedListener = Notifications.addNotificationReceivedListener(
+      saveTriggeredNotification,
+    );
+
+    // User taps a notification.
+    const responseListener =
+      Notifications.addNotificationResponseReceivedListener((response) => {
+        saveTriggeredNotification(response.notification);
+      });
+
+    // Recover notifications still displayed in the notification tray.
+    void Notifications.getPresentedNotificationsAsync()
+      .then((notifications) => {
+        notifications.forEach(saveTriggeredNotification);
+      })
+      .catch((error) => {
+        console.error('Could not recover notifications:', error);
+      });
+
+    // Recover the notification that opened the app.
+    void Notifications.getLastNotificationResponseAsync()
+      .then((response) => {
+        if (response) {
+          saveTriggeredNotification(response.notification);
+        }
+      })
+      .catch((error) => {
+        console.error('Could not recover notification response:', error);
+      });
+
+    return () => {
+      receivedListener.remove();
+      responseListener.remove();
+    };
+  }, [state.status]);
 
   const value: AppDataContextValue = {
     status: state.status,
@@ -135,9 +245,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     isFirstRun: state.isFirstRun,
     recovered: state.recovered,
     saveFailed,
+
     reload: () => void load(),
+
     acknowledgeRecovery: () => dispatch({ type: 'recovery/acknowledge' }),
+
     addTask,
+
     updateTask: (id, patch) =>
       dispatch({
         type: 'task/update',
@@ -145,33 +259,49 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         patch,
         now: new Date().toISOString(),
       }),
+
     toggleTask: (id) => {
       const task = state.data.tasks.find((t) => t.id === id);
+
       if (task && !task.completedAt) hapticSuccess();
       else hapticLight();
-      dispatch({ type: 'task/toggle', id, now: new Date().toISOString() });
+
+      dispatch({
+        type: 'task/toggle',
+        id,
+        now: new Date().toISOString(),
+      });
     },
+
     deleteTask: (id) => {
       hapticMedium();
       dispatch({ type: 'task/delete', id });
     },
+
     setProfileName: (name) => dispatch({ type: 'profile/setName', name }),
+
     updateSettings: (patch) => dispatch({ type: 'settings/update', patch }),
+
     unreadNotificationCount: state.data.notifications.filter((n) => !n.readAt)
       .length,
+
     addNotification,
+
     markNotificationRead: (id) =>
       dispatch({
         type: 'notification/markRead',
         id,
         now: new Date().toISOString(),
       }),
+
     markAllNotificationsRead: () =>
       dispatch({
         type: 'notification/markAllRead',
         now: new Date().toISOString(),
       }),
+
     deleteNotification: (id) => dispatch({ type: 'notification/delete', id }),
+
     clearNotifications: () => dispatch({ type: 'notification/clearAll' }),
   };
 
@@ -182,6 +312,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
 export function useAppData(): AppDataContextValue {
   const ctx = useContext(AppDataContext);
-  if (!ctx) throw new Error('useAppData must be used inside <AppDataProvider>');
+
+  if (!ctx) {
+    throw new Error('useAppData must be used inside <AppDataProvider>');
+  }
+
   return ctx;
 }

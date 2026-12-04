@@ -1,5 +1,4 @@
-import * as Clipboard from 'expo-clipboard';
-import { Alert, ScrollView, Share, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid } from '@/components/categories/CategoryGrid';
@@ -7,10 +6,13 @@ import { AddFab } from '@/components/common/AddFab';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { ProgressCard } from '@/components/home/ProgressCard';
+import { ShareScheduleModal } from '@/components/home/ShareScheduleModal';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { useAppData } from '@/context/AppDataContext'; // added import
+import { copyText } from '@/utils/clipboard';
+import { shareText } from '@/utils/sharing';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { isSameDay } from '../../utils/dateUtils';
 
 export function HomeScreen() {
@@ -18,6 +20,8 @@ export function HomeScreen() {
   const router = useRouter();
   const { data, toggleTask, unreadNotificationCount } = useAppData();
   const { profile, tasks, categories } = data;
+
+  const [shareModalVisible, setShareModalVisible] = useState(false);
 
   const getCategory = useCallback(
     (id?: string) => categories.find((c) => c.id === id),
@@ -56,26 +60,62 @@ export function HomeScreen() {
 
   const hasUnreadNotifications = unreadNotificationCount > 0;
 
-  const shareDailyTasks = async () => {
-    const lines = todaysTasks.map(
-      (t) => `${t.completedAt ? '[x]' : '[ ]'} ${t.title}`,
-    );
-    const summary =
-      todaysTasks.length === 0
-        ? "Today's Tasks: No tasks scheduled for today."
-        : `Today's Tasks (${progress.done}/${progress.total} done)\n${lines.join('\n')}`;
+  const getDailySchedule = () => {
+    const now = new Date();
 
-    await Clipboard.setStringAsync(summary);
+    const completed = todaysTasks.filter((task) =>
+      Boolean(task.completedAt),
+    ).length;
+
+    const pending = todaysTasks.length - completed;
+
+    const formattedDate = now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    const taskList = todaysTasks
+      .map(
+        (task, index) =>
+          `${index + 1}. ${task.title} [${task.completedAt ? 'Completed' : 'Pending'}]`,
+      )
+      .join('\n');
+
+    return [
+      'MY DAILY SCHEDULE',
+      formattedDate,
+      '',
+      `Total tasks: ${todaysTasks.length}`,
+      `Completed: ${completed}`,
+      `Pending: ${pending}`,
+      '',
+      taskList || 'No tasks scheduled for this day.',
+      '',
+      'Shared from Tidy',
+    ].join('\n');
+  };
+
+  const shareDailyTasks = () => setShareModalVisible(true);
+
+  const handleCopySchedule = async () => {
+    setShareModalVisible(false);
+
     try {
-      await Share.share({
-        title: "Today's Tasks",
-        message: summary,
-      });
+      await copyText(getDailySchedule());
+      Alert.alert('Copied!', 'Daily schedule copied successfully.');
     } catch {
-      Alert.alert(
-        'Copied to clipboard',
-        "Today's tasks were copied to your clipboard.",
-      );
+      Alert.alert('Error', 'Could not copy the schedule.');
+    }
+  };
+
+  const handleShareSchedule = async () => {
+    setShareModalVisible(false);
+
+    try {
+      await shareText(getDailySchedule(), 'My Daily Schedule');
+    } catch {
+      Alert.alert('Error', 'Could not share the schedule.');
     }
   };
 
@@ -138,6 +178,13 @@ export function HomeScreen() {
       </ScrollView>
 
       <AddFab onPress={() => router.push('/add-task')} />
+
+      <ShareScheduleModal
+        visible={shareModalVisible}
+        onClose={() => setShareModalVisible(false)}
+        onCopy={handleCopySchedule}
+        onShare={handleShareSchedule}
+      />
     </View>
   );
 }

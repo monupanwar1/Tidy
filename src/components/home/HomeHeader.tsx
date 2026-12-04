@@ -10,7 +10,12 @@ type Props = {
   onSharePress?: () => void;
 };
 
-export function HomeHeader({ name, hasUnread, onBellPress, onSharePress }: Props) {
+export function HomeHeader({
+  name,
+  hasUnread,
+  onBellPress,
+  onSharePress,
+}: Props) {
   return (
     <View className='flex-row items-start justify-between'>
       <View className='flex-1 pr-3'>
