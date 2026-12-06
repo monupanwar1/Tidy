@@ -1,41 +1,34 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Tidy
 
-## Expo has changed — do not trust your training data
+A simple, local-first daily activity scheduler for mobile, built with Expo and React Native. No login, no backend, no AI inside the app.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Context Files
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Read these files before starting any task:
+
+- context/project-overview.md
+- context/coding-standards.md
+- context/ai-interaction.md
+- context/current-feature.md
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+- Dev server: `npx expo start`
+- Typecheck: `npx tsc --noEmit`
+- Lint: `npx expo lint`
+- Test: `npm run test` (once unit tests exist)
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+## Storage
 
-Run lint and typecheck before declaring any task done.
+All data lives on the device in AsyncStorage under one versioned key. There is no database and no server.
+IMPORTANT: Never change the saved data shape without asking first. If it changes, bump the schema version and add a migration step.
+IMPORTANT: Never write to storage outside `src/services/storage/`.
 
-## Navigation & Routing
+## Expo
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+IMPORTANT: Check the Expo SDK 58 docs before using any Expo or React Native API.
+Add dependencies with `npx expo install`, and ask first. Never edit `ios/` or `android/` by hand.
 
-## Building with EAS
+## Commits
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+IMPORTANT: Never mention any AI tool (Claude, ChatGPT, Codex, Gemini or others) in commit messages, and never add AI attribution lines. Follow the commit rules in context/ai-interaction.md.
