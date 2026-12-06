@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/images/tidyIcon.png",
         "monochromeImage": "./assets/images/tidyIcon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.monupanwar.Tidy"
     },
     "web": {
       "output": "single",
@@ -39,6 +40,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7d8bee31-c5de-41d4-8fdd-21a859528775"
+      }
     }
   }
 }
