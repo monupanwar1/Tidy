@@ -17,7 +17,7 @@ type Params = { id?: string; date?: string };
 
 /** Form state and saving for the Add Task / Edit Task screen. */
 export function useTaskForm(params: Params) {
-  const { data, addTask, updateTask } = useAppData();
+  const { data, addTask, updateTask, deleteTask } = useAppData();
 
   const editing = params.id ? (data.tasks.find((t) => t.id === params.id) ?? null) : null;
   const notFound = Boolean(params.id) && !editing;
@@ -82,9 +82,29 @@ export function useTaskForm(params: Params) {
     return true;
   };
 
+  const hasChanges = editing
+    ? title !== editing.title ||
+      notes !== (editing.notes ?? '') ||
+      categoryId !== editing.categoryId ||
+      dateKey !== initialDue.dateKey ||
+      time?.hour !== initialDue.time?.hour ||
+      time?.minute !== initialDue.time?.minute ||
+      reminderOffset !== readReminderOffset(editing)
+    : title.trim().length > 0 ||
+      notes.trim().length > 0 ||
+      categoryId !== undefined ||
+      time !== null ||
+      reminderOffset !== null ||
+      dateKey !== initialDue.dateKey;
+
+  const remove = () => {
+    if (editing) deleteTask(editing.id);
+  };
+
   return {
     isEditing: Boolean(editing),
     notFound,
+    hasChanges,
     categories: data.categories,
     title,
     notes,
@@ -102,5 +122,6 @@ export function useTaskForm(params: Params) {
     clearDate,
     setReminderOffset,
     submit,
+    remove,
   };
 }

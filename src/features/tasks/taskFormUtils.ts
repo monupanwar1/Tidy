@@ -20,14 +20,14 @@ export const REMINDER_OPTIONS: {
 }[] = [
   { key: 'none', label: 'None', minutes: null },
   { key: 'at', label: 'At time', minutes: 0 },
-  { key: '5', label: '5 min before', minutes: 5 },
-  { key: '15', label: '15 min before', minutes: 15 },
-  { key: '60', label: '1 hour before', minutes: 60 },
+  { key: '5', label: '5 min', minutes: 5 },
+  { key: '15', label: '15 min', minutes: 15 },
+  { key: '60', label: '1 hour', minutes: 60 },
 ];
 
 export function validateTitle(raw: string): string | null {
   const title = raw.trim();
-  if (!title) return 'Please enter a task title.';
+  if (!title) return 'Please enter a task title';
   if (title.length > MAX_TITLE_LENGTH)
     return `Keep the title to ${MAX_TITLE_LENGTH} characters or fewer.`;
   return null;

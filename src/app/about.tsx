@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import { CheckCircle2, ChevronLeft, Smartphone, Tag } from 'lucide-react-native';
 import {
   Linking,
   Platform,
@@ -9,49 +10,41 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type IconName = keyof typeof Ionicons.glyphMap;
+import { useColorToken } from '@/hooks/useColorToken';
+import { hapticLight } from '@/utils/haptics';
 
-// Edit these two lines to make the screen yours
 const APP_NAME = 'Tidy';
 const DEVELOPER = 'Monu Panwar';
 
-const stack = [
-  'Expo',
-  'React Native',
-  'Expo Router',
-  'TypeScript',
-  'Uniwind',
-  'Tailwind CSS v4',
+const FEATURES = [
+  { icon: CheckCircle2, text: 'Add, complete, and organize daily tasks' },
+  { icon: Tag, text: 'Group tasks by Work, Study, Health, and Personal' },
+  { icon: Smartphone, text: 'Offline-first with local reminders and stats' },
 ];
 
-const features: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: 'checkmark-done',
-    title: 'Organize your day',
-    text: 'Add, finish and delete tasks in seconds.',
-  },
-  {
-    icon: 'pricetags-outline',
-    title: 'Categories',
-    text: 'Group tasks into Work, Personal and Study.',
-  },
-  {
-    icon: 'phone-portrait-outline',
-    title: 'One codebase',
-    text: 'Runs on web, Android and iOS from the same code.',
-  },
-];
-
-const links: { label: string; url: string }[] = [
+const LINKS = [
   { label: 'Expo documentation', url: 'https://docs.expo.dev' },
   { label: 'React Native documentation', url: 'https://reactnative.dev' },
   { label: 'Uniwind documentation', url: 'https://docs.uniwind.dev' },
 ];
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function InfoRow({
+  label,
+  value,
+  isLast = false,
+}: {
+  label: string;
+  value: string;
+  isLast?: boolean;
+}) {
   return (
-    <View className='min-h-[52px] flex-row items-center justify-between border-b border-line px-4 last:border-b-0'>
+    <View
+      className={`min-h-[52px] flex-row items-center justify-between px-4 ${
+        isLast ? '' : 'border-b border-line'
+      }`}
+    >
       <Text className='text-[15px] text-muted'>{label}</Text>
       <Text className='text-[15px] font-semibold text-ink'>{value}</Text>
     </View>
@@ -59,111 +52,93 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 export default function About() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
+  const ink = useColorToken('--color-ink', '#17152B');
+  const primary = useColorToken('--color-primary-text', '#5B4BDB');
 
   const version = Constants.expoConfig?.version ?? '1.0.0';
-  const sdk = Constants.expoConfig?.sdkVersion?.split('.')[0] ?? '—';
   const platform =
     Platform.OS === 'web' ? 'Web' : Platform.OS === 'ios' ? 'iOS' : 'Android';
 
   return (
-    <ScrollView
-      className='flex-1 bg-canvas'
-      contentContainerStyle={{
-        gap: 20,
-        paddingHorizontal: 20,
-        paddingBottom: 40,
-        paddingTop: 32,
-      }}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Logo and name */}
-      <View className='items-center gap-3'>
-        <View className='h-24 w-24 items-center justify-center rounded-[28px] bg-primary'>
-          <Ionicons name='checkmark-done' size={52} color='#ffffff' />
-        </View>
-        <View className='items-center gap-1'>
-          <Text className='text-[28px] font-extrabold text-ink'>
-            {APP_NAME}
-          </Text>
-          <Text className='text-sm text-muted'>
-            Plan your day. Stay organized.
-          </Text>
-        </View>
-        <View className='rounded-full bg-primary-soft px-3 py-1'>
-          <Text className='text-xs font-semibold text-primary'>
+    <View className='flex-1 bg-canvas' style={{ paddingTop: insets.top }}>
+      <View className='flex-row items-center justify-between border-b border-line px-4 py-3'>
+        <Pressable
+          onPress={() => {
+            hapticLight();
+            router.back();
+          }}
+          accessibilityRole='button'
+          accessibilityLabel='Back'
+          hitSlop={10}
+          className='h-11 w-11 items-center justify-center rounded-full active:opacity-70'
+        >
+          <ChevronLeft size={24} color={ink} />
+        </Pressable>
+        <Text className='text-lg font-bold text-ink'>About</Text>
+        <View className='w-11' />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={{
+          gap: 24,
+          paddingHorizontal: 20,
+          paddingTop: 28,
+          paddingBottom: 40,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Centered icon, name, version, description */}
+        <View className='items-center gap-2'>
+          <View className='h-20 w-20 items-center justify-center rounded-[24px] bg-primary'>
+            <Ionicons name='checkmark-done' size={42} color='#ffffff' />
+          </View>
+          <Text className='mt-2 text-2xl font-bold text-ink'>{APP_NAME}</Text>
+          <Text className='text-xs font-semibold text-muted'>
             Version {version}
           </Text>
+          <Text className='text-center text-sm text-muted'>
+            A calm, local-first daily planner.
+          </Text>
         </View>
-      </View>
 
-      {/* Features */}
-      <Text className='text-[17px] font-bold text-ink'>What it does</Text>
-      <View className='gap-3'>
-        {features.map((f) => (
-          <View
-            key={f.title}
-            className='flex-row items-center gap-3.5 rounded-[18px] border border-line bg-card p-3.5'
-          >
-            <View className='h-10 w-10 items-center justify-center rounded-xl bg-primary-soft'>
-              <Ionicons name={f.icon} size={20} color='#4338ca' />
-            </View>
-            <View className='flex-1 gap-0.5'>
-              <Text className='text-[15px] font-bold text-ink'>{f.title}</Text>
-              <Text className='text-[13px] text-muted'>{f.text}</Text>
-            </View>
-          </View>
-        ))}
-      </View>
+        {/* Info card */}
+        <View className='overflow-hidden rounded-[20px] border border-line bg-card'>
+          <InfoRow label='Version' value={version} />
+          <InfoRow label='Platform' value={platform} />
+          <InfoRow label='Developer' value={DEVELOPER} isLast />
+        </View>
 
-      {/* Built with */}
-      <Text className='text-[17px] font-bold text-ink'>Built with</Text>
-      <View className='flex-row flex-wrap gap-2'>
-        {stack.map((s) => (
-          <View
-            key={s}
-            className='rounded-full border border-line bg-card px-3.5 py-2'
-          >
-            <Text className='text-[13px] font-semibold text-ink'>{s}</Text>
-          </View>
-        ))}
-      </View>
+        {/* Short feature list with small icons */}
+        <View className='gap-3 px-1'>
+          {FEATURES.map((f) => {
+            const FeatureIcon = f.icon;
+            return (
+              <View key={f.text} className='flex-row items-center gap-3'>
+                <FeatureIcon size={18} color={primary} />
+                <Text className='flex-1 text-sm text-ink'>{f.text}</Text>
+              </View>
+            );
+          })}
+        </View>
 
-      {/* App info */}
-      <Text className='text-[17px] font-bold text-ink'>App info</Text>
-      <View className='overflow-hidden rounded-[18px] border border-line bg-card'>
-        <InfoRow label='Version' value={version} />
-        <InfoRow label='Running on' value={platform} />
-        <InfoRow label='Expo SDK' value={sdk} />
-        <InfoRow label='Developer' value={DEVELOPER} />
-      </View>
-
-      {/* Links */}
-      <Text className='text-[17px] font-bold text-ink'>Learn more</Text>
-      <View className='overflow-hidden rounded-[18px] border border-line bg-card'>
-        {links.map((l) => (
-          <Pressable
-            key={l.url}
-            accessibilityRole='link'
-            className='min-h-[52px] flex-row items-center justify-between border-b border-line px-4 active:bg-canvas'
-            onPress={() => Linking.openURL(l.url)}
-          >
-            <Text className='text-[15px] font-medium text-ink'>{l.label}</Text>
-            <Ionicons name='open-outline' size={18} color='#5b6270' />
-          </Pressable>
-        ))}
-      </View>
-
-      <Pressable
-        className='min-h-[52px] items-center justify-center rounded-2xl bg-primary'
-        onPress={() => router.back()}
-      >
-        <Text className='text-base font-bold text-white'>Go back</Text>
-      </Pressable>
-
-      <Text className='text-center text-xs text-muted'>
-        Made with React Native
-      </Text>
-    </ScrollView>
+        {/* Plain text links */}
+        <View className='gap-2 px-1'>
+          {LINKS.map((l) => (
+            <Pressable
+              key={l.url}
+              accessibilityRole='link'
+              onPress={() => Linking.openURL(l.url)}
+              className='py-1.5 active:opacity-70'
+            >
+              <Text className='text-sm font-medium text-primary-text'>
+                {l.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
   );
 }

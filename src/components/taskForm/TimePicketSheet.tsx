@@ -119,20 +119,20 @@ function Picker({
         <Pressable
           accessibilityRole='button'
           onPress={onClear}
-          className='min-h-12 flex-1 items-center justify-center rounded-xl border border-line active:opacity-70'
+          className='min-h-[52px] flex-1 items-center justify-center rounded-[14px] border border-line active:opacity-75'
         >
-          <Text className='text-[15px] font-bold text-ink'>No time</Text>
+          <Text className='text-[15px] font-semibold text-ink'>No time</Text>
         </Pressable>
         <Pressable
           accessibilityRole='button'
           accessibilityState={{ disabled: blocked }}
           disabled={blocked}
           onPress={() => onSet({ hour: hour24, minute })}
-          className={`min-h-12 flex-1 items-center justify-center rounded-xl bg-primary active:opacity-80 ${
+          className={`min-h-[52px] flex-1 items-center justify-center rounded-[14px] bg-primary active:opacity-75 ${
             blocked ? 'opacity-40' : ''
           }`}
         >
-          <Text className='text-[15px] font-bold text-white'>Set time</Text>
+          <Text className='text-[15px] font-bold text-white'>Done</Text>
         </Pressable>
       </View>
     </View>

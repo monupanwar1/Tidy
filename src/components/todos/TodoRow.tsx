@@ -6,14 +6,13 @@ import type { Category, Task } from '../../types';
 import { formatTime, hasDueTime } from '../../utils/todoDateUtils';
 import { TODO_CATEGORY_STYLES } from './TodoCategoryStyles';
 
-
 type TodoRowProps = {
   task: Task;
   category?: Category;
   overdue: boolean;
   onToggle: (id: string) => void;
   onOpen: (task: Task) => void;
-  onRequestDelete: (task: Task) => void;
+  onLongPress: (task: Task) => void;
 };
 
 export function TodoRow({
@@ -22,34 +21,23 @@ export function TodoRow({
   overdue,
   onToggle,
   onOpen,
-  onRequestDelete,
+  onLongPress,
 }: TodoRowProps) {
   const done = Boolean(task.completedAt);
-  const muted = useColorToken('--color-muted', '#5b6270');
-  const danger = useColorToken('--color-danger-text', '#b91c1c');
+  const muted = useColorToken('--color-muted', '#77738C');
   const hasTime = hasDueTime(task);
-  const timeLabel = hasTime
-    ? overdue
-      ? `Overdue, ${formatTime(task.dueAt as string)}`
-      : formatTime(task.dueAt as string)
-    : overdue
-      ? 'Overdue'
-      : null;
+  const timeLabel = hasTime ? formatTime(task.dueAt as string) : null;
   const chip = category ? TODO_CATEGORY_STYLES[category.color] : undefined;
 
   return (
     <Pressable
       accessibilityRole='button'
       accessibilityLabel={done ? `${task.title}, completed` : task.title}
-      accessibilityHint='Opens task details. Long press to delete.'
-      accessibilityActions={[{ name: 'delete', label: 'Delete task' }]}
-      onAccessibilityAction={(e) => {
-        if (e.nativeEvent.actionName === 'delete') onRequestDelete(task);
-      }}
+      accessibilityHint='Opens task details. Long press for options.'
       delayLongPress={350}
       onPress={() => onOpen(task)}
-      onLongPress={() => onRequestDelete(task)}
-      className='flex-row items-center gap-3 rounded-[18px] border border-line bg-card p-3.5 active:opacity-70'
+      onLongPress={() => onLongPress(task)}
+      className='flex-row items-center gap-3 rounded-[16px] border border-line bg-card p-3.5 active:opacity-80'
     >
       <Pressable
         accessibilityRole='checkbox'
@@ -69,12 +57,20 @@ export function TodoRow({
       <View className='flex-1 gap-1.5'>
         <Text
           className={`text-[15px] font-semibold ${done ? 'text-muted line-through' : 'text-ink'}`}
+          numberOfLines={2}
         >
           {task.title}
         </Text>
 
-        {category || timeLabel ? (
+        {category || timeLabel || overdue ? (
           <View className='flex-row flex-wrap items-center gap-x-2.5 gap-y-1'>
+            {timeLabel ? (
+              <View className='flex-row items-center gap-1'>
+                <Clock size={12} color={muted} />
+                <Text className='text-xs text-muted'>{timeLabel}</Text>
+              </View>
+            ) : null}
+
             {category && chip ? (
               <View className={`rounded-full px-2.5 py-0.5 ${chip.box}`}>
                 <Text className={`text-[11px] font-semibold ${chip.text}`}>
@@ -82,13 +78,11 @@ export function TodoRow({
                 </Text>
               </View>
             ) : null}
-            {timeLabel ? (
-              <View className='flex-row items-center gap-1'>
-                <Clock size={13} color={overdue ? danger : muted} />
-                <Text
-                  className={`text-xs ${overdue ? 'font-semibold text-danger-text' : 'text-muted'}`}
-                >
-                  {timeLabel}
+
+            {overdue ? (
+              <View className='rounded-full bg-danger-soft px-2 py-0.5'>
+                <Text className='text-[11px] font-semibold text-danger-text'>
+                  Overdue
                 </Text>
               </View>
             ) : null}

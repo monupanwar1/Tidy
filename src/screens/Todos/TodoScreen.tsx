@@ -1,18 +1,24 @@
 import { useRouter } from 'expo-router';
-import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
+import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddFab } from '@/components/common/AddFab';
+import { BottomSheet } from '@/components/common/BottomSheet';
+import { Button } from '@/components/common/Button';
+import { SwipeToDeleteRow } from '@/components/common/SwipeToDeleteRow';
+import { DatePickerSheet } from '@/components/taskForm/DatePickerSheet';
+import { useAppData } from '@/context/AppDataContext';
+import { useToast } from '@/context/ToastContext';
+import { buildDueAt, readDue } from '@/features/tasks/taskFormUtils';
+import { useTodosData } from '@/features/todos/useTodoData';
+import { hapticLight, hapticMedium, hapticSelection } from '@/utils/haptics';
 import { DateStrip } from '../../components/todos/DateStrip';
 import { DeleteDialog } from '../../components/todos/DeleteDialog';
 import { FilterTabs } from '../../components/todos/FilterTabs';
 import { TodoRow } from '../../components/todos/TodoRow';
 import { TodosEmptyState } from '../../components/todos/TodosEmptyState';
 import type { TodoSection } from '../../features/todos/types';
-
-import { useTodosData } from '@/features/todos/useTodoData';
-import { hapticLight, hapticMedium, hapticSelection } from '@/utils/haptics';
 import type { Task } from '../../types';
 import { formatLongDate, isTaskOverdue } from '../../utils/todoDateUtils';
 
@@ -21,6 +27,8 @@ const Separator = () => <View className='h-2.5' />;
 export function TodosScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { updateTask, restoreTask } = useAppData();
+  const { showToast } = useToast();
   const {
     days,
     selectedDateKey,
@@ -35,19 +43,29 @@ export function TodosScreen() {
     deleteTask,
   } = useTodosData();
 
-  const [target, setTarget] = useState<Task | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [menuTask, setMenuTask] = useState<Task | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
+  const [rescheduleTarget, setRescheduleTarget] = useState<Task | null>(null);
+  const [rescheduleSession, setRescheduleSession] = useState(0);
 
-  const requestDelete = (task: Task) => {
+  const handleSwipeDelete = (task: Task) => {
+    deleteTask(task.id);
+    showToast({
+      message: 'Task deleted',
+      actionLabel: 'Undo',
+      onAction: () => restoreTask(task),
+    });
+  };
+
+  const openMenu = (task: Task) => {
     hapticMedium();
-    setTarget(task);
-    setDialogOpen(true);
+    setMenuTask(task);
   };
 
   const confirmDelete = () => {
-    if (target) deleteTask(target.id);
+    if (deleteTarget) deleteTask(deleteTarget.id);
     hapticMedium();
-    setDialogOpen(false);
+    setDeleteTarget(null);
   };
 
   const handleDateSelect = (dateKey: string) => {
@@ -55,15 +73,31 @@ export function TodosScreen() {
     hapticSelection();
     selectDate(dateKey);
   };
-  // New tasks start on the day selected in the date strip
+
   const openAddTask = () => {
     hapticLight();
     router.push({ pathname: '/add-task', params: { date: selectedDateKey } });
   };
-  // Until a separate details screen exists (Feature 6), tapping a task opens it for editing
+
   const openTask = (task: Task) => {
     hapticLight();
     router.push({ pathname: '/add-task', params: { id: task.id } });
+  };
+
+  const handleRescheduleSelect = (dateKey: string) => {
+    if (!rescheduleTarget) return;
+    const { time } = readDue(rescheduleTarget);
+    const nextDueAt = buildDueAt(dateKey, time);
+    updateTask(rescheduleTarget.id, { dueAt: nextDueAt });
+    setRescheduleTarget(null);
+    showToast({ message: 'Task rescheduled' });
+  };
+
+  const handleRescheduleClear = () => {
+    if (!rescheduleTarget) return;
+    updateTask(rescheduleTarget.id, { dueAt: undefined, reminderAt: undefined });
+    setRescheduleTarget(null);
+    showToast({ message: 'Date cleared' });
   };
 
   const leftText =
@@ -76,22 +110,12 @@ export function TodosScreen() {
   return (
     <View className='flex-1 bg-canvas'>
       <View className='gap-4 pb-2' style={{ paddingTop: insets.top + 16 }}>
-        <View className='flex-row items-center justify-between px-5'>
-          <View className='gap-0.5'>
-            <Text className='text-[28px] font-extrabold text-ink'>Todos</Text>
-            <Text className='text-sm text-muted'>
-              {formatLongDate(selectedDateKey)}
-            </Text>
-            <Text className='text-sm font-semibold text-ink'>{leftText}</Text>
-          </View>
-          <Pressable
-            accessibilityRole='button'
-            accessibilityLabel='Add task'
-            onPress={openAddTask}
-            className='h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80'
-          >
-            <Plus size={22} color='white' />
-          </Pressable>
+        <View className='gap-0.5 px-5'>
+          <Text className='text-2xl font-bold text-ink'>Todos</Text>
+          <Text className='text-sm text-muted'>
+            {formatLongDate(selectedDateKey)}
+          </Text>
+          <Text className='text-sm font-semibold text-ink'>{leftText}</Text>
         </View>
 
         <DateStrip
@@ -114,38 +138,91 @@ export function TodosScreen() {
         ItemSeparatorComponent={Separator}
         contentContainerStyle={{
           paddingHorizontal: 20,
-          paddingBottom: 32,
+          paddingBottom: 100,
           flexGrow: 1,
         }}
         renderSectionHeader={({ section }) => (
-          <View className='flex-row items-baseline gap-2 pb-2 pt-4'>
-            <Text className='text-base font-bold text-ink'>
+          <View className='pb-2 pt-4'>
+            <Text className='text-xs font-semibold uppercase tracking-wider text-muted'>
               {section.title}
-            </Text>
-            <Text className='text-[13px] text-muted'>
-              {section.data.length}
             </Text>
           </View>
         )}
         renderItem={({ item }) => (
-          <TodoRow
-            task={item}
-            category={getCategory(item)}
-            overdue={isTaskOverdue(item)}
-            onToggle={toggleTask}
-            onOpen={openTask}
-            onRequestDelete={requestDelete}
-          />
+          <SwipeToDeleteRow onDelete={() => handleSwipeDelete(item)}>
+            <TodoRow
+              task={item}
+              category={getCategory(item)}
+              overdue={isTaskOverdue(item)}
+              onToggle={toggleTask}
+              onOpen={openTask}
+              onLongPress={openMenu}
+            />
+          </SwipeToDeleteRow>
         )}
         ListEmptyComponent={
           <TodosEmptyState filter={filter} onAdd={openAddTask} />
         }
       />
 
+      <AddFab onPress={openAddTask} />
+
+      <BottomSheet
+        visible={menuTask !== null}
+        title={menuTask?.title ?? 'Task options'}
+        onClose={() => setMenuTask(null)}
+        showCancel
+      >
+        <View className='gap-2.5'>
+          <Button
+            label='Edit'
+            variant='secondary'
+            fullWidth
+            onPress={() => {
+              const target = menuTask;
+              setMenuTask(null);
+              if (target) openTask(target);
+            }}
+          />
+          <Button
+            label='Reschedule'
+            variant='secondary'
+            fullWidth
+            onPress={() => {
+              const target = menuTask;
+              setMenuTask(null);
+              if (target) {
+                setRescheduleSession((s) => s + 1);
+                setRescheduleTarget(target);
+              }
+            }}
+          />
+          <Button
+            label='Delete'
+            variant='destructive'
+            fullWidth
+            onPress={() => {
+              const target = menuTask;
+              setMenuTask(null);
+              if (target) setDeleteTarget(target);
+            }}
+          />
+        </View>
+      </BottomSheet>
+
+      <DatePickerSheet
+        visible={rescheduleTarget !== null}
+        session={rescheduleSession}
+        value={rescheduleTarget ? readDue(rescheduleTarget).dateKey : null}
+        onSelect={handleRescheduleSelect}
+        onClear={handleRescheduleClear}
+        onClose={() => setRescheduleTarget(null)}
+      />
+
       <DeleteDialog
-        visible={dialogOpen}
-        taskTitle={target?.title ?? ''}
-        onCancel={() => setDialogOpen(false)}
+        visible={deleteTarget !== null}
+        taskTitle={deleteTarget?.title ?? ''}
+        onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
       />
     </View>

@@ -6,9 +6,9 @@ import { hapticSelection } from '@/utils/haptics';
 
 export default function TabLayout() {
   const cardBg = useColorToken('--color-card', '#ffffff');
-  const borderLine = useColorToken('--color-line', '#e8e8ef');
-  const activeColor = useColorToken('--color-primary-text', '#4338ca');
-  const inactiveColor = useColorToken('--color-muted', '#5b6270');
+  const borderLine = useColorToken('--color-line', '#E8E4F2');
+  const activeColor = useColorToken('--color-primary-text', '#5B4BDB');
+  const inactiveColor = useColorToken('--color-muted', '#77738C');
 
   return (
     <Tabs
@@ -22,6 +22,13 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: cardBg,
           borderTopColor: borderLine,
+          borderTopWidth: 1,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
         },
       }}
     >

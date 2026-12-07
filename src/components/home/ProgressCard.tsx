@@ -4,26 +4,23 @@ import { ProgressRing } from './ProgressRing';
 type Props = { done: number; total: number; percent: number };
 
 export function ProgressCard({ done, total, percent }: Props) {
+  const isAllDone = total > 0 && done === total;
+  const displayPercent = isAllDone ? 100 : percent;
   const summary =
-    total === 0 ? 'No tasks scheduled today' : `${done} of ${total} tasks`;
+    total === 0
+      ? 'No tasks planned today'
+      : isAllDone
+        ? 'All done for today'
+        : `${done} of ${total} tasks done`;
 
   return (
     <View
-      className='flex-row items-center gap-4 rounded-3xl bg-primary-soft p-4'
+      className='flex-row items-center gap-4 rounded-[20px] border border-line bg-card p-4'
       accessible
-      accessibilityLabel={`Today's progress, ${percent} percent. ${summary}`}
+      accessibilityLabel={`Today's progress, ${displayPercent} percent. ${summary}`}
     >
-      <ProgressRing percent={percent} />
-      <View className='flex-1'>
-        <Text className='text-[17px] font-bold text-ink'>Today&apos;s Progress</Text>
-        <Text className='mt-1 text-sm text-muted'>{summary}</Text>
-        <View className='mt-3 h-1.5 overflow-hidden rounded-full bg-primary/15'>
-          <View
-            className='h-full rounded-full bg-primary'
-            style={{ width: `${percent}%` }}
-          />
-        </View>
-      </View>
+      <ProgressRing percent={displayPercent} size={72} strokeWidth={7} />
+      <Text className='flex-1 text-base font-semibold text-ink'>{summary}</Text>
     </View>
   );
 }

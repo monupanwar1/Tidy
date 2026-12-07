@@ -1,37 +1,36 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  Calendar,
-  ChevronLeft,
-  CircleDashed,
-  Clock,
-  FileText,
-} from 'lucide-react-native';
+import { Calendar, Clock } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DatePickerSheet } from '../../components/taskForm/DatePickerSheet';
-import { ChipGroup } from '../../components/taskForm/ChipGroup';
-import { FieldRow } from '../../components/taskForm/FieldRow';
-
-import { useColorToken } from '../../hooks/useColorToken';
+import { Button } from '@/components/common/Button';
+import { Dialog } from '@/components/common/Dialog';
+import { Input } from '@/components/common/Input';
+import { ChipGroup } from '@/components/taskForm/ChipGroup';
+import { DatePickerSheet } from '@/components/taskForm/DatePickerSheet';
+import { FieldRow } from '@/components/taskForm/FieldRow';
+import { TimePickerSheet } from '@/components/taskForm/TimePicketSheet';
+import { DeleteDialog } from '@/components/todos/DeleteDialog';
 import {
   MAX_NOTES_LENGTH,
   MAX_TITLE_LENGTH,
   REMINDER_OPTIONS,
   formatDateLabel,
   formatTimeValue,
-} from '../../features/tasks/taskFormUtils';
-import { useTaskForm } from '../../features/tasks/useTaskForm';
-import { TimePickerSheet } from '@/components/taskForm/TimePicketSheet';
+} from '@/features/tasks/taskFormUtils';
+import { useTaskForm } from '@/features/tasks/useTaskForm';
+import { useColorToken } from '@/hooks/useColorToken';
+import { hapticLight } from '@/utils/haptics';
 
 function FieldLabel({ children }: { children: string }) {
   return <Text className='text-sm font-semibold text-ink'>{children}</Text>;
@@ -43,26 +42,42 @@ export function AddTaskScreen() {
   const params = useLocalSearchParams<{ id?: string; date?: string }>();
   const form = useTaskForm(params);
 
-  const ink = useColorToken('--color-ink', '#0f172a');
-  const muted = useColorToken('--color-muted', '#5b6270');
-  const placeholder = useColorToken('--color-placeholder', '#6b7280');
-  const accent = useColorToken('--color-primary-text', '#4338ca');
+  const placeholder = useColorToken('--color-placeholder', '#9994AA');
 
   const [dateOpen, setDateOpen] = useState(false);
   const [dateSession, setDateSession] = useState(0);
   const [timeOpen, setTimeOpen] = useState(false);
   const [timeSession, setTimeSession] = useState(0);
+  const [notesFocused, setNotesFocused] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const goBack = () => router.back();
 
+  const requestClose = () => {
+    hapticLight();
+    if (form.hasChanges) {
+      setDiscardOpen(true);
+    } else {
+      goBack();
+    }
+  };
+
   const save = () => {
     if (form.submit()) goBack();
+  };
+
+  const confirmDelete = () => {
+    setDeleteOpen(false);
+    form.remove();
+    goBack();
   };
 
   const openDate = () => {
     setDateSession((s) => s + 1);
     setDateOpen(true);
   };
+
   const openTime = () => {
     setTimeSession((s) => s + 1);
     setTimeOpen(true);
@@ -76,106 +91,97 @@ export function AddTaskScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className='flex-1 bg-canvas'
+      className='flex-1 justify-end'
     >
-      <Stack.Screen options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen
+        options={{
+          presentation: 'transparentModal',
+          animation: 'fade',
+          headerShown: false,
+        }}
+      />
+
+      <Pressable
+        accessibilityLabel='Close'
+        onPress={requestClose}
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: 'rgba(15, 23, 42, 0.45)' },
+        ]}
+      />
 
       {form.notFound ? (
         <View
-          className='flex-1 items-center justify-center gap-3 px-8'
-          style={{ paddingTop: insets.top }}
+          className='gap-4 rounded-t-[24px] border-t border-line bg-card px-6 pt-5'
+          style={{ paddingBottom: Math.max(insets.bottom, 20) + 8 }}
         >
-          <Text className='text-center text-xl font-extrabold text-ink'>
+          <View className='h-1 w-10 self-center rounded-full bg-line' />
+          <Text className='text-center text-lg font-bold text-ink'>
             Task not found
           </Text>
-          <Text className='text-center text-[15px] text-muted'>
+          <Text className='text-center text-sm text-muted'>
             It may have been deleted.
           </Text>
-          <Pressable
-            accessibilityRole='button'
-            onPress={goBack}
-            className='mt-2 min-h-12 items-center justify-center rounded-xl bg-primary px-6 active:opacity-80'
-          >
-            <Text className='text-[15px] font-bold text-white'>Go back</Text>
-          </Pressable>
+          <Button label='Go back' onPress={goBack} fullWidth />
         </View>
       ) : (
-        <>
+        <View
+          className='max-h-[92%] rounded-t-[24px] border-t border-line bg-card pt-3'
+          style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+        >
+          <View className='mb-2 h-1 w-10 self-center rounded-full bg-line' />
+
+          {/* Header: Cancel on left, title centered */}
+          <View className='flex-row items-center justify-between border-b border-line px-4 pb-3'>
+            <Pressable
+              accessibilityRole='button'
+              onPress={requestClose}
+              hitSlop={10}
+              className='min-h-10 min-w-[64px] justify-center active:opacity-70'
+            >
+              <Text className='text-[15px] font-semibold text-primary-text'>
+                Cancel
+              </Text>
+            </Pressable>
+
+            <Text
+              accessibilityRole='header'
+              className='text-[17px] font-bold text-ink'
+            >
+              {form.isEditing ? 'Edit task' : 'New task'}
+            </Text>
+
+            <View className='min-w-[64px]' />
+          </View>
+
           <ScrollView
             keyboardShouldPersistTaps='handled'
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              paddingTop: insets.top + 12,
               paddingHorizontal: 20,
-              paddingBottom: 24,
+              paddingTop: 18,
+              paddingBottom: 20,
               gap: 18,
             }}
           >
-            <View className='flex-row items-center gap-3'>
-              <Pressable
-                accessibilityRole='button'
-                accessibilityLabel='Cancel and go back'
-                onPress={goBack}
-                className='h-11 w-11 items-center justify-center rounded-full active:opacity-60'
-              >
-                <ChevronLeft size={26} color={ink} />
-              </Pressable>
-              <Text
-                accessibilityRole='header'
-                className='text-xl font-extrabold text-ink'
-              >
-                {form.isEditing ? 'Edit Task' : 'Add Task'}
-              </Text>
-            </View>
+            {/* Title field */}
+            <Input
+              value={form.title}
+              onChangeText={form.changeTitle}
+              onSubmitEditing={save}
+              autoFocus={!form.isEditing}
+              maxLength={MAX_TITLE_LENGTH}
+              returnKeyType='done'
+              placeholder='Task title'
+              accessibilityLabel='Task title'
+              error={form.titleError}
+            />
 
-            <View className='gap-1.5'>
-              <View
-                className={`min-h-14 flex-row items-center gap-3 rounded-xl border bg-card px-3.5 ${
-                  form.titleError ? 'border-danger-text' : 'border-line'
-                }`}
-              >
-                <CircleDashed size={22} color={accent} />
-                <TextInput
-                  value={form.title}
-                  onChangeText={form.changeTitle}
-                  onSubmitEditing={save}
-                  autoFocus={!form.isEditing}
-                  maxLength={MAX_TITLE_LENGTH}
-                  returnKeyType='done'
-                  placeholder='Task title...'
-                  placeholderTextColor={placeholder}
-                  accessibilityLabel='Task title'
-                  className='flex-1 py-3 text-base text-ink'
-                />
-              </View>
-              {form.titleError ? (
-                <Text
-                  accessibilityLiveRegion='polite'
-                  className='text-xs text-danger-text'
-                >
-                  {form.titleError}
-                </Text>
-              ) : null}
-            </View>
-
-            <View className='min-h-[104px] flex-row gap-3 rounded-xl border border-line bg-card px-3.5 pt-3.5'>
-              <FileText size={20} color={accent} />
-              <TextInput
-                value={form.notes}
-                onChangeText={form.setNotes}
-                maxLength={MAX_NOTES_LENGTH}
-                multiline
-                textAlignVertical='top'
-                placeholder='Add notes (optional)...'
-                placeholderTextColor={placeholder}
-                accessibilityLabel='Notes'
-                className='flex-1 pb-3 text-[15px] text-ink'
-              />
-            </View>
-
+            {/* Category */}
             <View className='gap-2'>
               <FieldLabel>Category</FieldLabel>
               <ChipGroup
+                horizontal
                 options={form.categories.map((c) => ({
                   key: c.id,
                   label: c.name,
@@ -187,8 +193,8 @@ export function AddTaskScreen() {
               />
             </View>
 
-            <View className='gap-2'>
-              <FieldLabel>Date</FieldLabel>
+            {/* Date & Time */}
+            <View className='gap-2.5'>
               <FieldRow
                 icon={Calendar}
                 label='Date'
@@ -196,10 +202,6 @@ export function AddTaskScreen() {
                 isPlaceholder={!form.dateKey}
                 onPress={openDate}
               />
-            </View>
-
-            <View className='gap-2'>
-              <FieldLabel>Time</FieldLabel>
               <FieldRow
                 icon={Clock}
                 label='Time'
@@ -209,6 +211,7 @@ export function AddTaskScreen() {
               />
             </View>
 
+            {/* Reminder */}
             <View className='gap-2'>
               <FieldLabel>Reminder</FieldLabel>
               <ChipGroup
@@ -226,27 +229,61 @@ export function AddTaskScreen() {
                 }
               />
               {reminderDisabled ? (
-                <Text className='text-xs' style={{ color: muted }}>
-                  Choose a time to set a reminder.
+                <Text className='text-xs text-muted'>
+                  Set a time to add a reminder
                 </Text>
               ) : null}
             </View>
-          </ScrollView>
 
-          <View
-            className='border-t border-line bg-canvas px-5 pt-3'
-            style={{ paddingBottom: insets.bottom + 12 }}
-          >
-            <Pressable
-              accessibilityRole='button'
-              onPress={save}
-              className='min-h-[52px] items-center justify-center rounded-2xl bg-primary active:opacity-80'
+            {/* Notes: one line until tapped, then grows */}
+            <View
+              className={`rounded-[14px] border bg-card px-3.5 py-2.5 ${
+                notesFocused ? 'border-primary' : 'border-line'
+              }`}
             >
-              <Text className='text-base font-bold text-white'>
-                {form.isEditing ? 'Save changes' : 'Add Task'}
-              </Text>
-            </Pressable>
-          </View>
+              <TextInput
+                value={form.notes}
+                onChangeText={form.setNotes}
+                onFocus={() => setNotesFocused(true)}
+                onBlur={() => setNotesFocused(false)}
+                maxLength={MAX_NOTES_LENGTH}
+                multiline
+                placeholder='Notes (optional)'
+                placeholderTextColor={placeholder}
+                accessibilityLabel='Notes'
+                className={`text-[15px] text-ink ${
+                  notesFocused || form.notes.length > 0
+                    ? 'min-h-[84px]'
+                    : 'min-h-[32px]'
+                }`}
+                textAlignVertical='top'
+              />
+            </View>
+
+            {/* Primary CTA & Edit-mode Delete */}
+            <View className='gap-2 pt-1'>
+              <Button
+                label={form.isEditing ? 'Save changes' : 'Add task'}
+                variant='primary'
+                onPress={save}
+                fullWidth
+              />
+              {form.isEditing ? (
+                <Pressable
+                  accessibilityRole='button'
+                  onPress={() => {
+                    hapticLight();
+                    setDeleteOpen(true);
+                  }}
+                  className='min-h-11 items-center justify-center active:opacity-70'
+                >
+                  <Text className='text-[15px] font-semibold text-danger-text'>
+                    Delete task
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          </ScrollView>
 
           <DatePickerSheet
             visible={dateOpen}
@@ -262,6 +299,7 @@ export function AddTaskScreen() {
             }}
             onClose={() => setDateOpen(false)}
           />
+
           <TimePickerSheet
             visible={timeOpen}
             session={timeSession}
@@ -276,7 +314,28 @@ export function AddTaskScreen() {
             }}
             onClose={() => setTimeOpen(false)}
           />
-        </>
+
+          <Dialog
+            visible={discardOpen}
+            title='Discard changes?'
+            message='Your unsaved edits will be lost.'
+            cancelLabel='Keep editing'
+            confirmLabel='Discard'
+            confirmVariant='destructive'
+            onCancel={() => setDiscardOpen(false)}
+            onConfirm={() => {
+              setDiscardOpen(false);
+              goBack();
+            }}
+          />
+
+          <DeleteDialog
+            visible={deleteOpen}
+            taskTitle={form.title}
+            onCancel={() => setDeleteOpen(false)}
+            onConfirm={confirmDelete}
+          />
+        </View>
       )}
     </KeyboardAvoidingView>
   );

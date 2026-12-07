@@ -1,4 +1,3 @@
-import { CircleCheck, Flame } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,9 +6,8 @@ import { RangeTabs } from '../../components/stats/RangeTabs';
 import { StatCard } from '../../components/stats/StatCard';
 import { StatsEmptyState } from '../../components/stats/StatsEmptyState';
 import { StreakBanner } from '../../components/stats/StreakBanner';
-import { useStatsData } from '../../features/stats/useStatsData';
 import type { StatsRange } from '../../features/stats/types';
-import { useColorToken } from '../../hooks/useColorToken';
+import { useStatsData } from '../../features/stats/useStatsData';
 
 const UNIT: Record<StatsRange, string> = {
   week: 'day',
@@ -25,24 +23,17 @@ export function StatsScreen() {
     range,
     setRange,
     buckets,
-    completed,
-    total,
     completionRate,
     currentStreak,
-    bestStreak,
     completedToday,
     hasHistory,
     summary,
   } = useStatsData();
 
-  const study = useColorToken('--color-study', '#065f46');
-  const personal = useColorToken('--color-personal', '#9a3412');
-
-  const bannerTitle = currentStreak > 0 ? 'Keep going!' : 'Start a streak';
   const bannerText =
     currentStreak > 0
       ? `You’re on a ${plural(currentStreak, 'day')} streak. ${plural(completedToday, 'task')} done today.`
-      : 'Complete a task today to begin your streak.';
+      : 'Complete a task today to start your streak.';
 
   return (
     <ScrollView
@@ -52,11 +43,11 @@ export function StatsScreen() {
         paddingTop: insets.top + 16,
         paddingHorizontal: 20,
         paddingBottom: 32,
-        gap: 18,
+        gap: 16,
         flexGrow: 1,
       }}
     >
-      <Text className='text-[28px] font-extrabold text-ink'>Stats</Text>
+      <Text className='text-2xl font-bold text-ink'>Stats</Text>
 
       {!hasHistory ? (
         <StatsEmptyState />
@@ -70,26 +61,16 @@ export function StatsScreen() {
 
           <View className='flex-row gap-3'>
             <StatCard
-              icon={CircleCheck}
-              iconColor={study}
-              iconBg='bg-study-bg'
               value={completionRate === null ? '—' : `${completionRate}%`}
-              label='Completion Rate'
-              detail={
-                total === 0 ? 'No tasks yet' : `${completed} of ${total} tasks`
-              }
+              label='Completion rate'
             />
             <StatCard
-              icon={Flame}
-              iconColor={personal}
-              iconBg='bg-personal-bg'
               value={String(currentStreak)}
-              label='Day Streak'
-              detail={`Best: ${plural(bestStreak, 'day')}`}
+              label='Day streak'
             />
           </View>
 
-          <StreakBanner title={bannerTitle} text={bannerText} />
+          <StreakBanner text={bannerText} />
         </>
       )}
     </ScrollView>

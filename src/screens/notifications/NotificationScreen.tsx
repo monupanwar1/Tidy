@@ -1,87 +1,73 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { Bell, ChevronLeft } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppData } from '../../context/AppDataContext';
-import { hapticLight } from '../../utils/haptics';
+import { Dialog } from '@/components/common/Dialog';
+import { EmptyState } from '@/components/common/EmptyState';
+import { SwipeToDeleteRow } from '@/components/common/SwipeToDeleteRow';
+import { useAppData } from '@/context/AppDataContext';
+import { useColorToken } from '@/hooks/useColorToken';
+import { hapticLight, hapticMedium } from '@/utils/haptics';
 
 export default function NotificationScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const ink = useColorToken('--color-ink', '#17152B');
+  const [clearOpen, setClearOpen] = useState(false);
 
   const {
     data,
     markNotificationRead,
-    markAllNotificationsRead,
     deleteNotification,
     clearNotifications,
   } = useAppData();
 
   const { notifications } = data;
 
-  const handleClearAll = () => {
-    if (notifications.length === 0) return;
-
-    Alert.alert(
-      'Clear notifications',
-      'Are you sure you want to clear all notifications?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear all',
-          style: 'destructive',
-          onPress: () => {
-            hapticLight();
-            clearNotifications();
-          },
-        },
-      ],
-    );
+  const confirmClearAll = () => {
+    setClearOpen(false);
+    hapticMedium();
+    clearNotifications();
   };
 
-  const renderItem = ({ item }: { item: (typeof notifications)[0] }) => (
-    <Pressable
-      onPress={() => {
-        hapticLight();
+  const renderItem = ({ item }: { item: (typeof notifications)[0] }) => {
+    const unread = !item.readAt;
+    return (
+      <SwipeToDeleteRow onDelete={() => deleteNotification(item.id)}>
+        <Pressable
+          onPress={() => {
+            hapticLight();
+            if (unread) {
+              markNotificationRead(item.id);
+            }
+          }}
+          className={`flex-row items-center justify-between gap-3 rounded-[16px] border border-line px-4 py-3.5 active:opacity-80 ${
+            unread ? 'bg-primary-soft' : 'bg-card'
+          }`}
+        >
+          <View className='flex-1 gap-0.5'>
+            <Text className='text-[15px] font-semibold text-ink'>
+              {item.title}
+            </Text>
+            {item.body ? (
+              <Text className='text-sm text-muted' numberOfLines={1}>
+                {item.body}
+              </Text>
+            ) : null}
+            <Text className='mt-0.5 text-xs text-muted'>
+              {new Date(item.createdAt).toLocaleString()}
+            </Text>
+          </View>
 
-        if (!item.readAt) {
-          markNotificationRead(item.id);
-        }
-      }}
-      onLongPress={() => {
-        Alert.alert(
-          'Delete notification',
-          'Do you want to delete this notification?',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            {
-              text: 'Delete',
-              style: 'destructive',
-              onPress: () => deleteNotification(item.id),
-            },
-          ],
-        );
-      }}
-      className='flex-row items-center justify-between border-b border-line px-4 py-4'
-    >
-      <View className='flex-1 pr-3'>
-        <Text className='font-semibold text-ink'>{item.title}</Text>
-
-        {item.body ? (
-          <Text className='mt-1 text-sm text-muted'>{item.body}</Text>
-        ) : null}
-
-        <Text className='mt-1 text-xs text-muted'>
-          {new Date(item.createdAt).toLocaleString()}
-        </Text>
-      </View>
-
-      {!item.readAt ? (
-        <View className='h-2.5 w-2.5 rounded-full bg-primary' />
-      ) : null}
-    </Pressable>
-  );
+          {unread ? (
+            <View className='h-2.5 w-2.5 rounded-full bg-primary' />
+          ) : null}
+        </Pressable>
+      </SwipeToDeleteRow>
+    );
+  };
 
   return (
     <View className='flex-1 bg-canvas' style={{ paddingTop: insets.top }}>
@@ -91,62 +77,59 @@ export default function NotificationScreen() {
             hapticLight();
             router.back();
           }}
+          accessibilityRole='button'
           accessibilityLabel='Back'
+          hitSlop={10}
+          className='h-11 w-11 items-center justify-center rounded-full active:opacity-70'
         >
-          <Text className='font-bold text-primary-text'>Back</Text>
+          <ChevronLeft size={24} color={ink} />
         </Pressable>
 
-        <Text className='text-lg font-semibold text-ink'>Notifications</Text>
+        <Text className='text-lg font-bold text-ink'>Notifications</Text>
 
         <Pressable
-          onPress={handleClearAll}
+          onPress={() => {
+            if (notifications.length === 0) return;
+            hapticLight();
+            setClearOpen(true);
+          }}
+          accessibilityRole='button'
           accessibilityLabel='Clear all'
           disabled={notifications.length === 0}
+          hitSlop={10}
+          className={`min-h-11 justify-center px-2 ${
+            notifications.length === 0 ? 'opacity-40' : 'active:opacity-70'
+          }`}
         >
-          <Text
-            className={
-              notifications.length > 0 ? 'text-primary-text' : 'text-muted'
-            }
-          >
-            Clear
+          <Text className='text-sm font-semibold text-primary-text'>
+            Clear all
           </Text>
         </Pressable>
       </View>
 
-      {notifications.length > 0 ? (
-        <View className='flex-row justify-end px-4 py-3'>
-          <Pressable
-            onPress={() => {
-              hapticLight();
-              markAllNotificationsRead();
-            }}
-          >
-            <Text className='text-sm font-semibold text-primary-text'>
-              Mark all as read
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
-
       {notifications.length === 0 ? (
-        <View className='flex-1 items-center justify-center gap-2 px-6'>
-          <Text className='text-base font-semibold text-ink'>
-            No notifications
-          </Text>
-
-          <Text className='text-sm text-muted'>
-            Your task reminders will appear here when they are triggered.
-          </Text>
-        </View>
+        <EmptyState icon={Bell} message="You're all caught up" />
       ) : (
         <FlatList
           data={notifications}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
+          ItemSeparatorComponent={() => <View className='h-2.5' />}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 24 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
         />
       )}
+
+      <Dialog
+        visible={clearOpen}
+        title='Clear all notifications?'
+        message='All notifications in your inbox will be removed.'
+        cancelLabel='Cancel'
+        confirmLabel='Clear all'
+        confirmVariant='destructive'
+        onCancel={() => setClearOpen(false)}
+        onConfirm={confirmClearAll}
+      />
     </View>
   );
 }

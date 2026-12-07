@@ -11,11 +11,17 @@ type Props = {
   onToggle: () => void;
 };
 
+const DOT_BG: Record<Category['color'], string> = {
+  work: 'bg-work',
+  study: 'bg-study',
+  health: 'bg-health',
+  personal: 'bg-personal',
+};
+
 export function TaskRow({ task, category, onToggle }: Props) {
   const done = Boolean(task.completedAt);
   const style = category ? getCategoryStyle(category.color) : undefined;
 
-  // Status line follows completedAt: "Done • time" when done, due time otherwise.
   const status =
     done && task.completedAt
       ? `Done \u2022 ${formatTime(task.completedAt)}`
@@ -24,19 +30,19 @@ export function TaskRow({ task, category, onToggle }: Props) {
         : undefined;
 
   return (
-    <View className='flex-row items-center gap-3.5 py-3'>
+    <View className='flex-row items-center gap-3.5 py-3.5'>
       <Pressable
         onPress={onToggle}
         hitSlop={10}
         accessibilityRole='checkbox'
         accessibilityState={{ checked: done }}
         accessibilityLabel={`Mark ${task.title} as ${done ? 'not done' : 'done'}`}
-        className={`h-7 w-7 items-center justify-center rounded-full border-2 ${
-          done ? 'border-primary bg-primary' : 'border-primary/30'
+        className={`h-6 w-6 items-center justify-center rounded-lg border-2 ${
+          done ? 'border-primary bg-primary' : 'border-checkbox'
         }`}
       >
         {done ? (
-          <Icon icon={Check} size={16} strokeWidth={3} color='white' />
+          <Icon icon={Check} size={14} strokeWidth={3} color='white' />
         ) : null}
       </Pressable>
 
@@ -54,18 +60,15 @@ export function TaskRow({ task, category, onToggle }: Props) {
           {task.title}
         </Text>
         {status ? (
-          <Text className='mt-0.5 text-xs font-medium text-muted'>
-            {status}
-          </Text>
+          <Text className='mt-0.5 text-xs text-muted'>{status}</Text>
         ) : null}
       </Pressable>
 
       {category && style ? (
-        <View className={`rounded-full px-2.5 py-1 ${style.tint}`}>
-          <Text className={`text-[11px] font-bold ${style.text}`}>
-            {category.name}
-          </Text>
-        </View>
+        <View
+          accessibilityLabel={category.name}
+          className={`h-2.5 w-2.5 rounded-full ${DOT_BG[category.color]}`}
+        />
       ) : null}
     </View>
   );

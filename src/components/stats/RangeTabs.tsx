@@ -4,9 +4,9 @@ import type { StatsRange } from '../../features/stats/types';
 import { hapticSelection } from '../../utils/haptics';
 
 const RANGES: { key: StatsRange; label: string }[] = [
-  { key: 'week', label: 'This Week' },
-  { key: 'month', label: 'This Month' },
-  { key: 'all', label: 'All Time' },
+  { key: 'week', label: 'Week' },
+  { key: 'month', label: 'Month' },
+  { key: 'all', label: 'All' },
 ];
 
 type RangeTabsProps = {
@@ -28,12 +28,16 @@ export function RangeTabs({ value, onChange }: RangeTabsProps) {
               hapticSelection();
               onChange(r.key);
             }}
-            className={`min-h-11 items-center justify-center rounded-full border px-4 active:opacity-80 ${
-              selected ? 'border-primary bg-primary' : 'border-line bg-card'
+            className={`min-h-10 items-center justify-center rounded-full border px-4 active:opacity-80 ${
+              selected
+                ? 'border-primary bg-primary-soft'
+                : 'border-line bg-card'
             }`}
           >
             <Text
-              className={`text-sm font-semibold ${selected ? 'text-white' : 'text-ink'}`}
+              className={`text-sm font-semibold ${
+                selected ? 'text-primary-text' : 'text-ink'
+              }`}
             >
               {r.label}
             </Text>
