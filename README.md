@@ -1,47 +1,69 @@
-# Tidy 📅
+# 📅 Tidy — Your Local-First Daily Planner
 
-A simple, local-first daily planner for your phone. Built with [Expo](https://expo.dev) and React Native.
+<p align="center">
+  <img src="assets/images/tidyIcon.png" alt="Tidy app icon" width="120" height="120" />
+</p>
+
+<p align="center">
+  <b>A simple, local-first daily planner for your phone</b>
+</p>
+
+<p align="center">
+  <a href="https://expo.dev"><img src="https://img.shields.io/badge/Expo-SDK%2058-black?style=for-the-badge&logo=expo" alt="Expo SDK 58"></a>
+  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React%20Native-0.88-blue?style=for-the-badge&logo=react" alt="React Native 0.88"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-Strict-blue?style=for-the-badge&logo=typescript" alt="TypeScript Strict"></a>
+  <img src="https://img.shields.io/badge/Platform-iOS%20%7C%20Android-green?style=for-the-badge" alt="iOS | Android">
+  <img src="https://img.shields.io/badge/No%20Login%20%7C%20No%20Cloud%20%7C%20No%20AI-purple?style=for-the-badge" alt="Privacy First">
+</p>
 
 ---
 
-## What is Tidy?
+## 👋 What is Tidy?
 
-Tidy is one fast, calm place to add a task in seconds, get reminded, and see your progress. It works **offline**, stores everything **on your device**, and needs **no login, no cloud sync, and no account**.
+Tidy is one **fast, calm place** to add a task in seconds, get reminded, and see your progress. It works **offline**, stores everything **on your device**, and needs **no login, no cloud sync, and no account**.
 
-People plan their day in too many places — notes apps, paper, chat messages, phone alarms, calendar events — and most planners ask for accounts and setup before they help. Tidy keeps it simple: your tasks, reminders, categories, and stats all live in one place, entirely on your phone.
+| ❌ Most planners | ✅ Tidy |
+|---|---|
+| Ask for accounts before you start | No login, ever |
+| Sync to the cloud | Data stays on your phone |
+| Scattered across apps | One place for tasks, reminders, stats |
+| Heavy setup | Add a task in a few taps |
 
 ### Who is it for?
 
-| User type | Primary needs |
-|-----------|---------------|
-| **Student** | Study blocks, deadlines, reminders before classes |
-| **Working professional** | Daily priorities, work/personal split, quick capture |
-| **Habit builder** | Streaks, daily completion, simple stats |
-| **Privacy-minded user** | No account, no cloud, data stays on the phone |
+| 🎓 Student | 💼 Working Professional | 🔄 Habit Builder | 🔒 Privacy-Minded User |
+|---|---|---|---|
+| Study blocks, deadlines, reminders before classes | Daily priorities, work/personal split, quick capture | Streaks, daily completion, simple stats | No account, no cloud, data stays on the phone |
 
 ---
 
-## Features
+## ✨ Features
 
-- **Tasks** — Add, edit, complete, uncomplete, and delete tasks. View tasks for any day, grouped by time of day.
-- **Categories** — Organize tasks into categories (Work, Study, Health, Personal) with color coding.
-- **Search** — Search tasks by title and notes, with category filtering.
-- **Local Reminders** — Device-native reminders per task with an in-app notification inbox.
-- **Stats & Streaks** — Today's progress ring, completion rate, weekly/monthly bar charts, and daily streak counter.
-- **Dark Mode** — Light, dark, or system theme, fully mirrored.
-- **Haptics & Sharing** — Haptic feedback on key actions, share your schedule via the system share sheet or copy link.
-- **Profile** — Editable profile name and settings.
-- **Offline-first** — All data saved on the device with safe storage and corruption recovery.
+<div align="center">
+
+| Feature | Description |
+|:---|:---|
+| 📝 **Tasks** | Add, edit, complete, uncomplete, delete — grouped by time of day |
+| 📂 **Categories** | Work, Study, Health, Personal with color coding |
+| 🔍 **Search** | Search by title & notes, filter by category |
+| 🔔 **Local Reminders** | Device-native reminders + in-app notification inbox |
+| 📊 **Stats & Streaks** | Progress ring, completion rate, weekly/monthly charts, daily streak |
+| 🌓 **Dark Mode** | Light, dark, or system — fully mirrored |
+| 🎯 **Haptics** | Haptic feedback on key actions |
+| 👤 **Profile** | Editable name and settings |
+| 📱 **Offline-first** | All data saved on-device with safe storage & corruption recovery |
+
+</div>
 
 > **Deliberately not included:** No login, no cloud sync, and no AI inside the app.
 
 ---
 
-## Tech Stack
+## 🛠 Tech Stack
 
 | Layer | Technology |
-|-------|------------|
-| **Framework** | Expo SDK 58, React Native 0.88, React 19 |
+|:---|:---|
+| **Framework** | Expo SDK 58 · React Native 0.88 · React 19 |
 | **Language** | TypeScript (strict mode) |
 | **Routing** | Expo Router (file-based) |
 | **Styling** | Uniwind + Tailwind CSS v4 (CSS variables in `global.css`) |
@@ -54,7 +76,7 @@ People plan their day in too many places — notes apps, paper, chat messages, p
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -65,38 +87,46 @@ People plan their day in too many places — notes apps, paper, chat messages, p
 ### Installation
 
 ```bash
-# Clone the repository
+# 1. Clone the repository
 git clone <repository-url>
 cd tidy-app
 
-# Install dependencies
+# 2. Install dependencies
 npm install
-```
 
-### Running the App
-
-```bash
-# Start the development server
+# 3. Start the development server
 npx expo start
 ```
 
-After running `npx expo start`, choose how to open the app:
+### Choose how to run
 
-| Option | Command | Description |
-|--------|---------|-------------|
-| **Expo Go** | Scan the QR code with the Expo Go app | Quickest way to try the app on a physical device |
-| **Android emulator** | `npx expo run-android` | Run on an Android emulator |
-| **iOS simulator** | `npx expo run-ios` | Run on an iOS simulator (macOS only) |
-| **Development build** | Create a dev build via EAS | Full native access for development |
+<table>
+  <tr>
+    <td><b>📱 Expo Go</b></td>
+    <td>Scan the QR code with the Expo Go app on your phone</td>
+  </tr>
+  <tr>
+    <td><b>🤖 Android emulator</b></td>
+    <td><code>npx expo run-android</code></td>
+  </tr>
+  <tr>
+    <td><b>🍎 iOS simulator</b></td>
+    <td><code>npx expo run-ios</code> (macOS only)</td>
+  </tr>
+  <tr>
+    <td><b>🔧 Development build</b></td>
+    <td>Create a dev build via EAS for full native access</td>
+  </tr>
+</table>
 
 You can start developing by editing files inside the **`src/app`** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
 ---
 
-## Available Scripts
+## 📜 Available Scripts
 
 | Script | Description |
-|--------|-------------|
+|:---|:---|
 | `npm install` | Install project dependencies |
 | `npx expo start` | Start the Expo development server |
 | `npx expo run-android` | Run on Android emulator/device |
@@ -114,43 +144,35 @@ You can start developing by editing files inside the **`src/app`** directory. Th
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 tidy/
-  src/
-    app/                  # Route files only (Expo Router)
-      (tabs)/
-        index.tsx         # Home
-        todos.tsx         # Todos
-        stats.tsx         # Stats
-        profile.tsx       # Profile
-      add-task.tsx
-      notifications.tsx
-      about.tsx
-      _layout.tsx
-    screens/              # One screen component per route
-    components/           # Reusable UI components
-      common/
-      home/
-      todos/
-      stats/
-      profile/
-      taskForm/
-      categories/
-      tasks/
-    features/             # Hooks and pure logic (no UI)
-    context/              # AppDataContext and reducer
-    services/
-      storage/            # Schema, defaults, migrations, save scheduler
-      notifications/      # Local notification scheduling
-    hooks/                # Shared custom hooks
-    utils/                # Helper functions
-    types/                # TypeScript type definitions
-  global.css              # Color tokens and Tailwind v4 config
-  app.json                # Expo app configuration
-  AGENTS.md               # Agent/project instructions
-  Feature.md              # Feature tracking
+├── src/
+│   ├── app/                  # Route files only (Expo Router)
+│   │   ├── (tabs)/
+│   │   │   ├── index.tsx     # Home
+│   │   │   ├── todos.tsx     # Todos
+│   │   │   ├── stats.tsx     # Stats
+│   │   │   └── profile.tsx   # Profile
+│   │   ├── add-task.tsx
+│   │   ├── notifications.tsx
+│   │   ├── about.tsx
+│   │   └── _layout.tsx
+│   ├── screens/              # One screen component per route
+│   ├── components/           # Reusable UI components
+│   ├── features/             # Hooks and pure logic (no UI)
+│   ├── context/              # AppDataContext and reducer
+│   ├── services/
+│   │   ├── storage/          # Schema, defaults, migrations, save scheduler
+│   │   └── notifications/    # Local notification scheduling
+│   ├── hooks/                # Shared custom hooks
+│   ├── utils/                # Helper functions
+│   └── types/                # TypeScript type definitions
+├── global.css                # Color tokens and Tailwind v4 config
+├── app.json                  # Expo app configuration
+├── AGENTS.md                 # Agent/project instructions
+└── Feature.md                # Feature tracking
 ```
 
 ### Key Directories
@@ -166,17 +188,17 @@ tidy/
 
 ---
 
-## Data & Storage
+## 💾 Data & Storage
 
 All data lives on the device in **AsyncStorage** under one versioned key. Every save is a single all-or-nothing write, batched by a save scheduler. On app start, data is loaded, migrated if its schema version is outdated, and reset to safe defaults if corrupted.
 
-**Schema version:** 2 (current) — includes tasks, categories, profile, settings, and in-app notification inbox.
+**Current schema version:** 2 — includes tasks, categories, profile, settings, and in-app notification inbox.
 
-> ⚠️ Never change the saved data shape without bumping the schema version and adding a migration step. Never write to storage outside `src/services/storage/`.
+> ⚠️ **Never** change the saved data shape without bumping the schema version and adding a migration step. Never write to storage outside `src/services/storage/`.
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
 Tidy is a local-first, privacy-focused app. Please keep the following in mind:
 
@@ -191,9 +213,9 @@ Tidy is a local-first, privacy-focused app. Please keep the following in mind:
 
 ---
 
-## Roadmap
+## 🗺 Roadmap
 
-### Completed / In Progress (V1)
+### ✅ Completed / In Progress (V1)
 - [x] Add, edit, complete, delete tasks
 - [x] Home, Todos, Stats, Profile tabs
 - [x] Local reminders and in-app notification inbox
@@ -204,7 +226,7 @@ Tidy is a local-first, privacy-focused app. Please keep the following in mind:
 - [x] Unit tests
 - [ ] README with screenshots
 
-### Later (Post-V1)
+### 🔜 Later (Post-V1)
 - [ ] Recurring activities
 - [ ] Day timeline with time blocks
 - [ ] Login and cloud sync
@@ -214,13 +236,13 @@ Tidy is a local-first, privacy-focused app. Please keep the following in mind:
 
 ---
 
-## Learn More
+## 📚 Learn More
 
 - [Expo documentation](https://docs.expo.dev/) — Learn fundamentals or go into advanced topics with our [guides](https://docs.expo.dev/guides).
 - [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/) — Step-by-step tutorial for Android, iOS, and web.
 - [Expo Router documentation](https://docs.expo.dev/router/introduction) — File-based routing for React Native.
 
-## Join the Community
+## 🌐 Join the Community
 
 Join our community of developers creating universal apps.
 
@@ -228,5 +250,9 @@ Join our community of developers creating universal apps.
 - [Discord community](https://chat.expo.dev) — Chat with Expo users and ask questions.
 
 ---
+
+<p align="center">
+  <b>Made with ❤️ and Expo • Local-first • Privacy-first</b>
+</p>
 
 *Last updated: December 2026*
