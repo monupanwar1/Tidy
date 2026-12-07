@@ -16,7 +16,7 @@ type FilterTabsProps = {
 
 export function FilterTabs({ value, counts, onChange }: FilterTabsProps) {
   return (
-    <View className='flex-row rounded-xl bg-primary-soft p-[3px]'>
+    <View className='flex-row rounded-[14px] border border-line bg-card p-1'>
       {FILTERS.map((f) => {
         const selected = f.key === value;
         return (
@@ -29,14 +29,16 @@ export function FilterTabs({ value, counts, onChange }: FilterTabsProps) {
               hapticSelection();
               onChange(f.key);
             }}
-            className={`min-h-11 flex-1 items-center justify-center rounded-[10px] ${
-              selected ? 'bg-card' : ''
+            className={`min-h-10 flex-1 items-center justify-center rounded-[10px] ${
+              selected ? 'bg-primary-soft' : ''
             }`}
           >
             <Text
-              className={`text-sm font-semibold ${selected ? 'text-primary' : 'text-muted'}`}
+              className={`text-sm font-semibold ${
+                selected ? 'text-primary-text' : 'text-muted'
+              }`}
             >
-              {f.label} {counts[f.key]}
+              {f.label} ({counts[f.key]})
             </Text>
           </Pressable>
         );

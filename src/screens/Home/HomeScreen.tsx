@@ -1,24 +1,29 @@
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { CalendarCheck2 } from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid } from '@/components/categories/CategoryGrid';
 import { AddFab } from '@/components/common/AddFab';
+import { Button } from '@/components/common/Button';
+import { EmptyState } from '@/components/common/EmptyState';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { ProgressCard } from '@/components/home/ProgressCard';
 import { ShareScheduleModal } from '@/components/home/ShareScheduleModal';
 import { TaskRow } from '@/components/tasks/TaskRow';
-import { useAppData } from '@/context/AppDataContext'; // added import
+import { useAppData } from '@/context/AppDataContext';
+import { useToast } from '@/context/ToastContext';
 import { copyText } from '@/utils/clipboard';
+import { isSameDay } from '@/utils/dateUtils';
 import { shareText } from '@/utils/sharing';
-import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { isSameDay } from '../../utils/dateUtils';
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { data, toggleTask, unreadNotificationCount } = useAppData();
+  const { showToast } = useToast();
   const { profile, tasks, categories } = data;
 
   const [shareModalVisible, setShareModalVisible] = useState(false);
@@ -62,13 +67,10 @@ export function HomeScreen() {
 
   const getDailySchedule = () => {
     const now = new Date();
-
     const completed = todaysTasks.filter((task) =>
       Boolean(task.completedAt),
     ).length;
-
     const pending = todaysTasks.length - completed;
-
     const formattedDate = now.toLocaleDateString('en-US', {
       weekday: 'long',
       month: 'long',
@@ -96,85 +98,94 @@ export function HomeScreen() {
     ].join('\n');
   };
 
-  const shareDailyTasks = () => setShareModalVisible(true);
-
   const handleCopySchedule = async () => {
     setShareModalVisible(false);
-
     try {
       await copyText(getDailySchedule());
-      Alert.alert('Copied!', 'Daily schedule copied successfully.');
+      showToast({ message: 'Schedule copied to clipboard' });
     } catch {
-      Alert.alert('Error', 'Could not copy the schedule.');
+      showToast({ message: 'Could not copy schedule' });
     }
   };
 
   const handleShareSchedule = async () => {
     setShareModalVisible(false);
-
     try {
       await shareText(getDailySchedule(), 'My Daily Schedule');
     } catch {
-      Alert.alert('Error', 'Could not share the schedule.');
+      showToast({ message: 'Could not share schedule' });
     }
   };
 
-  // Navigation is wired in later features (notifications, add task, todos, task details).
   return (
     <View className='flex-1 bg-canvas' style={{ paddingTop: insets.top }}>
       <ScrollView
-        contentContainerClassName='px-5 pt-3 pb-28'
+        contentContainerClassName='flex-grow px-5 pt-4 pb-28'
         showsVerticalScrollIndicator={false}
       >
         <HomeHeader
           name={profile.name}
           hasUnread={hasUnreadNotifications}
           onBellPress={() => router.push('/notifications')}
-          onSharePress={shareDailyTasks}
         />
 
         <View className='mt-5'>
           <ProgressCard {...progress} />
         </View>
 
-        <View className='mt-6'>
-          <SectionHeader title='Categories' />
-          <View className='mt-3.5'>
-            <CategoryGrid
-              items={categorySummaries}
-              onCategoryPress={() => {}}
+        {todaysTasks.length === 0 ? (
+          <View className='mt-6 flex-1 justify-center'>
+            <EmptyState
+              icon={CalendarCheck2}
+              message='Nothing planned today'
+              actionLabel='Add a task'
+              onAction={() => router.push('/add-task')}
             />
           </View>
-        </View>
-
-        <View className='mt-6'>
-          <SectionHeader title='Upcoming Tasks' />
-          <View className='mt-1'>
-            {upcoming.length === 0 ? (
-              <View className='items-center gap-1 py-6'>
-                <Text className='text-[15px] font-semibold text-ink'>
-                  You&apos;re all caught up
-                </Text>
-                <Text className='text-xs font-medium text-muted'>
-                  Tap + to add a task for today.
-                </Text>
-              </View>
-            ) : (
-              upcoming.map((task, i) => (
-                <View
-                  key={task.id}
-                  className={i > 0 ? 'border-t border-line' : ''}
-                >
-                  <TaskRow
-                    task={task}
-                    category={getCategory(task.categoryId)}
-                    onToggle={() => toggleTask(task.id)}
-                  />
+        ) : (
+          <>
+            <View className='mt-6'>
+              <SectionHeader
+                title='Up next'
+                onSeeAll={() => router.push('/(tabs)/todos')}
+              />
+              {upcoming.length > 0 ? (
+                <View className='mt-3 rounded-[20px] border border-line bg-card px-4'>
+                  {upcoming.map((task, i) => (
+                    <View
+                      key={task.id}
+                      className={i > 0 ? 'border-t border-line' : ''}
+                    >
+                      <TaskRow
+                        task={task}
+                        category={getCategory(task.categoryId)}
+                        onToggle={() => toggleTask(task.id)}
+                      />
+                    </View>
+                  ))}
                 </View>
-              ))
-            )}
-          </View>
-        </View>
+              ) : null}
+            </View>
+
+            <View className='mt-6'>
+              <SectionHeader title='Categories' />
+              <View className='mt-3'>
+                <CategoryGrid
+                  items={categorySummaries}
+                  onCategoryPress={() => router.push('/(tabs)/todos')}
+                />
+              </View>
+            </View>
+
+            <View className='mt-6 items-center'>
+              <Button
+                label='Share schedule'
+                variant='text'
+                onPress={() => setShareModalVisible(true)}
+              />
+            </View>
+          </>
+        )}
       </ScrollView>
 
       <AddFab onPress={() => router.push('/add-task')} />

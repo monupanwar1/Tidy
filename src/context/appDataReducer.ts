@@ -26,7 +26,9 @@ export type StoreAction =
     }
   | { type: 'load/failure'; error: LoadFailure }
   | { type: 'recovery/acknowledge' }
+  | { type: 'firstRun/complete' }
   | { type: 'task/add'; task: Task }
+  | { type: 'task/restore'; task: Task }
   | { type: 'task/update'; id: string; patch: TaskPatch; now: string }
   | { type: 'task/toggle'; id: string; now: string }
   | { type: 'task/delete'; id: string }
@@ -71,6 +73,8 @@ export function storeReducer(
       return { ...state, status: 'error', loadError: action.error };
     case 'recovery/acknowledge':
       return { ...state, recovered: false };
+    case 'firstRun/complete':
+      return { ...state, isFirstRun: false };
   }
 
   // Everything below changes user data. It is ignored unless data loaded safely.
@@ -79,6 +83,12 @@ export function storeReducer(
 
   switch (action.type) {
     case 'task/add':
+      return {
+        ...state,
+        data: { ...data, tasks: [action.task, ...data.tasks] },
+      };
+    case 'task/restore':
+      if (data.tasks.some((t) => t.id === action.task.id)) return state;
       return {
         ...state,
         data: { ...data, tasks: [action.task, ...data.tasks] },

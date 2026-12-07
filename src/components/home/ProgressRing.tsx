@@ -4,9 +4,9 @@ import { useCSSVariable } from 'uniwind';
 
 type Props = { percent: number; size?: number; strokeWidth?: number };
 
-export function ProgressRing({ percent, size = 96, strokeWidth = 9 }: Props) {
+export function ProgressRing({ percent, size = 72, strokeWidth = 7 }: Props) {
   const primary = useCSSVariable('--color-primary');
-  const stroke = typeof primary === 'string' ? primary : '#4338ca';
+  const stroke = typeof primary === 'string' ? primary : '#5B4BDB';
 
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -16,7 +16,6 @@ export function ProgressRing({ percent, size = 96, strokeWidth = 9 }: Props) {
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        {/* track */}
         <Circle
           cx={center}
           cy={center}
@@ -26,7 +25,6 @@ export function ProgressRing({ percent, size = 96, strokeWidth = 9 }: Props) {
           strokeWidth={strokeWidth}
           fill='none'
         />
-        {/* progress */}
         <Circle
           cx={center}
           cy={center}
@@ -45,7 +43,7 @@ export function ProgressRing({ percent, size = 96, strokeWidth = 9 }: Props) {
         style={StyleSheet.absoluteFill}
         className='items-center justify-center'
       >
-        <Text className='text-2xl font-extrabold text-ink'>{clamped}%</Text>
+        <Text className='text-base font-bold text-ink'>{clamped}%</Text>
       </View>
     </View>
   );

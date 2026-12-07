@@ -38,7 +38,10 @@ type AppDataContextValue = {
   saveFailed: boolean;
   reload: () => void;
   acknowledgeRecovery: () => void;
+  completeFirstRun: (name?: string) => void;
+  retrySave: () => void;
   addTask: (input: NewTaskInput) => Task | null;
+  restoreTask: (task: Task) => void;
   updateTask: (id: string, patch: TaskPatch) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
@@ -250,7 +253,23 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
     acknowledgeRecovery: () => dispatch({ type: 'recovery/acknowledge' }),
 
+    completeFirstRun: (name) => {
+      const trimmed = name?.trim();
+      if (trimmed) {
+        dispatch({ type: 'profile/setName', name: trimmed });
+      }
+      dispatch({ type: 'firstRun/complete' });
+    },
+
+    retrySave: () => {
+      if (state.status !== 'ready') return;
+      scheduler.schedule(state.data);
+      void scheduler.flush();
+    },
+
     addTask,
+
+    restoreTask: (task) => dispatch({ type: 'task/restore', task }),
 
     updateTask: (id, patch) =>
       dispatch({

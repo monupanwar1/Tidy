@@ -7,10 +7,9 @@ const TICKS = [100, 75, 50, 25, 0];
 
 type BarChartProps = {
   buckets: ChartBucket[];
-  unit: string; // "day", "week" or "month", used in the screen-reader summary
+  unit: string;
 };
 
-// Plain Views, no chart library. Bar height = completion rate (0-100) for that bucket.
 export function BarChart({ buckets, unit }: BarChartProps) {
   const description =
     `Completion rate by ${unit}. ` +
@@ -23,10 +22,15 @@ export function BarChart({ buckets, unit }: BarChartProps) {
       .join('. ');
 
   return (
-    <View accessible accessibilityRole='image' accessibilityLabel={description}>
+    <View
+      accessible
+      accessibilityRole='image'
+      accessibilityLabel={description}
+      className='rounded-[20px] border border-line bg-card p-4'
+    >
       <View className='flex-row'>
         {/* Y-axis labels */}
-        <View className='w-9' style={{ height: PLOT_HEIGHT }}>
+        <View className='w-8' style={{ height: PLOT_HEIGHT }}>
           {TICKS.map((t) => (
             <Text
               key={t}
@@ -47,34 +51,51 @@ export function BarChart({ buckets, unit }: BarChartProps) {
               style={{ top: ((100 - t) / 100) * PLOT_HEIGHT }}
             />
           ))}
-          <View className='absolute inset-0 flex-row gap-1.5 px-1.5'>
-            {buckets.map((b) => (
-              <View
-                key={b.key}
-                className='h-full flex-1 items-center justify-end'
-              >
-                {b.rate !== null ? (
-                  <View
-                    className={`w-full max-w-8 rounded-t-lg bg-primary ${
-                      b.isCurrent ? '' : 'opacity-40'
-                    }`}
-                    style={{ height: `${Math.max(b.rate, 3)}%` }}
-                  />
-                ) : null}
-              </View>
-            ))}
+          <View className='absolute inset-0 flex-row gap-1.5 px-1'>
+            {buckets.map((b) => {
+              const barOpacity = b.isCurrent
+                ? 'opacity-100'
+                : b.isFuture
+                  ? 'opacity-20'
+                  : 'opacity-55';
+              const heightPercent = b.isFuture
+                ? 8
+                : b.rate !== null
+                  ? Math.max(b.rate, 4)
+                  : 0;
+
+              return (
+                <View
+                  key={b.key}
+                  className='h-full flex-1 items-center justify-end'
+                >
+                  {heightPercent > 0 ? (
+                    <View
+                      className={`w-full max-w-7 rounded-t-md bg-primary ${barOpacity}`}
+                      style={{ height: `${heightPercent}%` }}
+                    />
+                  ) : null}
+                </View>
+              );
+            })}
           </View>
         </View>
       </View>
 
       {/* X-axis labels */}
       <View className='flex-row'>
-        <View className='w-9' />
-        <View className='flex-1 flex-row gap-1.5 px-1.5 pt-2'>
+        <View className='w-8' />
+        <View className='flex-1 flex-row gap-1.5 px-1 pt-2'>
           {buckets.map((b) => (
             <View key={b.key} className='flex-1 items-center'>
               <Text
-                className={`text-xs ${b.isCurrent ? 'font-bold text-ink' : 'text-muted'}`}
+                className={`text-xs ${
+                  b.isCurrent
+                    ? 'font-bold text-primary-text'
+                    : b.isFuture
+                      ? 'text-muted opacity-50'
+                      : 'text-muted'
+                }`}
                 numberOfLines={1}
               >
                 {b.label}

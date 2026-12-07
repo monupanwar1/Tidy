@@ -123,7 +123,7 @@ function Calendar({ value, onSelect, onClear }: CalendarProps) {
       <Pressable
         accessibilityRole="button"
         onPress={onClear}
-        className="min-h-11 items-center justify-center rounded-xl border border-line active:opacity-70"
+        className="min-h-[52px] items-center justify-center rounded-[14px] border border-line active:opacity-75"
       >
         <Text className="text-[15px] font-semibold text-ink">No date</Text>
       </Pressable>
