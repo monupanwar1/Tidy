@@ -1,6 +1,6 @@
 import type { Task } from '../types';
 
-export type TimeOfDay = 'morning' | 'afternoon' | 'evening';
+type TimeOfDay = 'morning' | 'afternoon' | 'evening';
 
 export type DateStripDay = {
   key: string; // local date, YYYY-MM-DD

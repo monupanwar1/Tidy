@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useColorToken } from '../../hooks/useColorToken';
 import type { Category, Task } from '../../types';
 import { formatTime, hasDueTime } from '../../utils/todoDateUtils';
-import { TODO_CATEGORY_STYLES } from './TodoCategoryStyles';
+import { getCategoryStyle } from '../categories/categoryStyles';
 
 type TodoRowProps = {
   task: Task;
@@ -27,7 +27,7 @@ export function TodoRow({
   const muted = useColorToken('--color-muted', '#77738C');
   const hasTime = hasDueTime(task);
   const timeLabel = hasTime ? formatTime(task.dueAt as string) : null;
-  const chip = category ? TODO_CATEGORY_STYLES[category.color] : undefined;
+  const chip = category ? getCategoryStyle(category.color) : undefined;
 
   return (
     <Pressable
@@ -72,7 +72,7 @@ export function TodoRow({
             ) : null}
 
             {category && chip ? (
-              <View className={`rounded-full px-2.5 py-0.5 ${chip.box}`}>
+              <View className={`rounded-full px-2.5 py-0.5 ${chip.tint}`}>
                 <Text className={`text-[11px] font-semibold ${chip.text}`}>
                   {category.name}
                 </Text>

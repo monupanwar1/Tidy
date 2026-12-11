@@ -10,7 +10,6 @@ export const STORAGE_KEY = '@todo-app/data';
  */
 export const SCHEMA_VERSION = 2;
 
-// Plan data model. Move these into src/types/index.ts when you approve editing that file.
 export type AppSettings = {
   colorScheme: 'light' | 'dark' | 'system';
   notificationsEnabled: boolean;

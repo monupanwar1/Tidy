@@ -22,3 +22,6 @@ export type Category = {
 };
 
 export type Profile = { name: string };
+
+/** A category plus how many of today's tasks belong to it (Home categories). */
+export type CategorySummary = { category: Category; count: number };

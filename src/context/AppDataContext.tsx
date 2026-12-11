@@ -18,7 +18,6 @@ import { loadAppData, saveAppData } from '../services/storage/appStorage';
 import type {
   AppData,
   AppSettings,
-  InAppNotification,
   NewNotificationInput,
   NewTaskInput,
   TaskPatch,
@@ -48,7 +47,6 @@ type AppDataContextValue = {
   setProfileName: (name: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   unreadNotificationCount: number;
-  addNotification: (input: NewNotificationInput) => InAppNotification;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   deleteNotification: (id: string) => void;
@@ -138,20 +136,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'task/add', task });
     return task;
   };
-
-  const addNotification = useCallback(
-    (input: NewNotificationInput): InAppNotification => {
-      const notification: InAppNotification = {
-        ...input,
-        id: createId(),
-        createdAt: new Date().toISOString(),
-      };
-
-      dispatch({ type: 'notification/add', notification });
-      return notification;
-    },
-    [],
-  );
 
   // Keep notification data synchronized with the latest app state.
   useEffect(() => {
@@ -303,8 +287,6 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
     unreadNotificationCount: state.data.notifications.filter((n) => !n.readAt)
       .length,
-
-    addNotification,
 
     markNotificationRead: (id) =>
       dispatch({

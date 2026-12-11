@@ -5,7 +5,6 @@ import type { AppData } from './schema';
  * First-run starting point. This is NOT demo content: no tasks are created.
  *
  * IMPORTANT: the `icon` keys must match the keys in components/categories/categoryIcons.ts.
- * The ones below are guesses. Copy the real keys from your old mockHome.ts categories.
  */
 function createDefaultCategories(now: string): Category[] {
   return [

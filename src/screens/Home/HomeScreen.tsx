@@ -16,8 +16,8 @@ import { TaskRow } from '@/components/tasks/TaskRow';
 import { useAppData } from '@/context/AppDataContext';
 import { useToast } from '@/context/ToastContext';
 import { copyText } from '@/utils/clipboard';
-import { isSameDay } from '@/utils/dateUtils';
 import { shareText } from '@/utils/sharing';
+import { taskDateKey, toDateKey } from '@/utils/todoDateUtils';
 
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -34,8 +34,8 @@ export function HomeScreen() {
   );
 
   const todaysTasks = useMemo(() => {
-    const now = new Date();
-    return tasks.filter((t) => t.dueAt && isSameDay(new Date(t.dueAt), now));
+    const todayKey = toDateKey(new Date());
+    return tasks.filter((t) => taskDateKey(t) === todayKey);
   }, [tasks]);
 
   const progress = useMemo(() => {
