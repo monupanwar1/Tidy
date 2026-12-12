@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,7 +20,11 @@ import { TodoRow } from '../../components/todos/TodoRow';
 import { TodosEmptyState } from '../../components/todos/TodosEmptyState';
 import type { TodoSection } from '../../features/todos/types';
 import type { Task } from '../../types';
-import { formatLongDate, isTaskOverdue } from '../../utils/todoDateUtils';
+import {
+  formatLongDate,
+  isTaskOverdue,
+  toDateKey,
+} from '../../utils/todoDateUtils';
 
 const Separator = () => <View className='h-2.5' />;
 
@@ -47,6 +51,31 @@ export function TodosScreen() {
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
   const [rescheduleTarget, setRescheduleTarget] = useState<Task | null>(null);
   const [rescheduleSession, setRescheduleSession] = useState(0);
+
+  const params = useLocalSearchParams<{
+    date?: string;
+    filter?: string;
+    reset?: string;
+  }>();
+
+  // `reset` is only sent when arriving from Home's See all, so plain tab visits
+  // keep whatever date and filter the user left behind.
+  useEffect(() => {
+    if (!params.reset) return;
+    const date =
+      typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date)
+        ? params.date
+        : toDateKey(new Date());
+    selectDate(date);
+    const nextFilter = params.filter;
+    if (
+      nextFilter === 'all' ||
+      nextFilter === 'active' ||
+      nextFilter === 'done'
+    ) {
+      setFilter(nextFilter);
+    }
+  }, [params.reset, params.date, params.filter, selectDate, setFilter]);
 
   const handleSwipeDelete = (task: Task) => {
     deleteTask(task.id);

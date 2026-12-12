@@ -22,7 +22,7 @@ import type { ChartBucket, StatsRange, StatsResult } from './types';
  *   Chart bars show that rate per day (week), per 7-day block (month) or per month (all time).
  * - A "streak day" is a day with at least one completed task.
  *   Current streak = consecutive streak days ending today. If today has none yet, the streak
- *   still counts from yesterday, because today is not over. Best streak = longest run ever.
+ *   still counts from yesterday, because today is not over.
  *   Streaks always use the full history and do not change with the selected range.
  * - All dates use the device's local timezone.
  */
@@ -142,20 +142,13 @@ function allDefs(days: Map<string, DayTotals>, today: Date): BucketDef[] {
   return defs;
 }
 
-function computeStreaks(days: Map<string, DayTotals>, todayKey: string) {
+function computeCurrentStreak(
+  days: Map<string, DayTotals>,
+  todayKey: string,
+) {
   const streakDays = new Set<number>();
   for (const [key, value] of days) {
     if (value.completed > 0) streakDays.add(dayIndex(key));
-  }
-
-  const sorted = [...streakDays].sort((a, b) => a - b);
-  let best = 0;
-  let run = 0;
-  let prev: number | null = null;
-  for (const idx of sorted) {
-    run = prev !== null && idx === prev + 1 ? run + 1 : 1;
-    if (run > best) best = run;
-    prev = idx;
   }
 
   const todayIdx = dayIndex(todayKey);
@@ -166,7 +159,7 @@ function computeStreaks(days: Map<string, DayTotals>, todayKey: string) {
     cursor -= 1;
   }
 
-  return { current, best };
+  return current;
 }
 
 const RANGE_PHRASE: Record<StatsRange, string> = {
@@ -217,8 +210,7 @@ export function computeStats(
           { total: 0, completed: 0 },
         );
 
-  const everything = sumDays(days, () => true);
-  const streaks = computeStreaks(days, todayKey);
+  const currentStreak = computeCurrentStreak(days, todayKey);
   const completedToday = days.get(todayKey)?.completed ?? 0;
 
   const summary =
@@ -231,10 +223,8 @@ export function computeStats(
     completed: totals.completed,
     total: totals.total,
     completionRate: rateOf(totals.completed, totals.total),
-    currentStreak: streaks.current,
-    bestStreak: streaks.best,
+    currentStreak,
     completedToday,
-    hasHistory: everything.total > 0,
     summary,
   };
 }

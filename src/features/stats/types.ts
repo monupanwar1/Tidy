@@ -17,8 +17,6 @@ export type StatsResult = {
   total: number;
   completionRate: number | null;
   currentStreak: number;
-  bestStreak: number;
   completedToday: number;
-  hasHistory: boolean; // false = the user has no past or present tasks at all
   summary: string;
 };
