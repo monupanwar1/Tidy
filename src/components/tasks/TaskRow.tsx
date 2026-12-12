@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Category, Task } from '../../types';
-import { formatDueLabel, formatTime } from '../../utils/dateUtils';
-import { getCategoryStyle } from '../categories/categoryStyles';
+import { formatDueLabel } from '../../utils/dateUtils';
+import { formatTime } from '../../utils/todoDateUtils';
 import { Icon } from '../common/Icon';
 
 type Props = {
@@ -20,7 +20,6 @@ const DOT_BG: Record<Category['color'], string> = {
 
 export function TaskRow({ task, category, onToggle }: Props) {
   const done = Boolean(task.completedAt);
-  const style = category ? getCategoryStyle(category.color) : undefined;
 
   const status =
     done && task.completedAt
@@ -64,7 +63,7 @@ export function TaskRow({ task, category, onToggle }: Props) {
         ) : null}
       </Pressable>
 
-      {category && style ? (
+      {category ? (
         <View
           accessibilityLabel={category.name}
           className={`h-2.5 w-2.5 rounded-full ${DOT_BG[category.color]}`}

@@ -1,6 +1,9 @@
 import { useThemeSync } from '@/hooks/useThemeSync';
 
-/** Thin wrapper that keeps the old import path working. */
+/**
+ * Applies the saved color scheme to Uniwind.
+ * It has to be a component inside <AppDataProvider> because the hook reads app data.
+ */
 export default function ThemeSync() {
   useThemeSync();
   return null;

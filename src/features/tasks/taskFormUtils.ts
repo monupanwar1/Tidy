@@ -10,8 +10,6 @@ export type TimeValue = { hour: number; minute: number };
 
 /**
  * One reminder per task, set as "minutes before the due time".
- * The plan's default proposal is two reminders (5 minutes before AND at the time), but a task
- * has a single `reminderAt`, so that needs a decision (see Known issues).
  */
 export const REMINDER_OPTIONS: {
   key: string;

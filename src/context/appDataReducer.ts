@@ -8,7 +8,7 @@ import type {
   TaskPatch,
 } from '../services/storage/schema';
 
-export type StoreState = {
+type StoreState = {
   status: 'loading' | 'ready' | 'error';
   data: AppData;
   loadError: LoadFailure | null;
@@ -16,7 +16,7 @@ export type StoreState = {
   recovered: boolean; // unreadable data was backed up and the app started clean
 };
 
-export type StoreAction =
+type StoreAction =
   | { type: 'load/start' }
   | {
       type: 'load/success';

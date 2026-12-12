@@ -12,7 +12,6 @@
       /* Brand */
       --color-primary: #5B4BDB;
       --color-primary-text: #5B4BDB;
-      --color-primary-dark: #35268F;
       --color-primary-soft: #EFEDFF;
 
       /* Surfaces */
@@ -23,7 +22,6 @@
       --color-muted: #77738C;
 
       /* Status */
-      --color-danger: #DC4545;
       --color-danger-text: #D83D48;
       --color-danger-soft: #FFF0F0;
 
@@ -43,19 +41,12 @@
       /* Controls */
       --color-checkbox: #9892AD;
       --color-placeholder: #9994AA;
-      --color-switch-off: #D9D5E4;
-
-      /* Pattern colors */
-      --color-pattern: #8B7AE8;
-      --color-pattern-soft: #EAE5FF;
-      --color-pattern-accent: #DCD4FF;
     }
 
     @variant dark {
       /* Brand */
       --color-primary: #7969F5;
       --color-primary-text: #A99BFF;
-      --color-primary-dark: #C0B6FF;
       --color-primary-soft: #29243F;
 
       /* Surfaces */
@@ -66,7 +57,6 @@
       --color-muted: #A6A0BB;
 
       /* Status */
-      --color-danger: #E65B68;
       --color-danger-text: #FF8791;
       --color-danger-soft: #3B202A;
 
@@ -86,97 +76,6 @@
       /* Controls */
       --color-checkbox: #817B96;
       --color-placeholder: #89839E;
-      --color-switch-off: #454055;
-
-      /* Pattern colors */
-      --color-pattern: #9B8AFF;
-      --color-pattern-soft: #302A50;
-      --color-pattern-accent: #493C70;
     }
-  }
-}
-
-/* =========================================
-   TIDY — BACKGROUND PATTERNS
-========================================= */
-
-@layer utilities {
-
-  /* 1. Topographic contour background */
-  .tidy-background {
-    background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(
-        circle at 90% 8%,
-        var(--color-pattern-soft) 0,
-        transparent 32%
-      ),
-      repeating-radial-gradient(
-        ellipse at 100% 0%,
-        transparent 0 24px,
-        color-mix(in srgb, var(--color-pattern) 10%, transparent) 25px 26px
-      ),
-      radial-gradient(
-        circle,
-        color-mix(in srgb, var(--color-pattern) 14%, transparent) 1px,
-        transparent 1.5px
-      );
-    background-size:
-      auto,
-      100% 420px,
-      20px 20px;
-    background-position:
-      center,
-      top right,
-      center;
-    background-repeat:
-      no-repeat,
-      no-repeat,
-      repeat;
-  }
-
-  /* 2. Floating violet orbs */
-  .tidy-background-orbs {
-    background-color: var(--color-canvas);
-    background-image:
-      radial-gradient(
-        circle at 85% 12%,
-        color-mix(in srgb, var(--color-primary) 28%, transparent),
-        transparent 35%
-      ),
-      radial-gradient(
-        circle at 10% 75%,
-        color-mix(in srgb, var(--color-pattern) 16%, transparent),
-        transparent 30%
-      ),
-      radial-gradient(
-        circle,
-        color-mix(in srgb, var(--color-pattern) 12%, transparent) 1px,
-        transparent 1.5px
-      );
-    background-size:
-      auto,
-      auto,
-      22px 22px;
-    background-repeat:
-      no-repeat,
-      no-repeat,
-      repeat;
-  }
-
-  /* 3. Geometric grid */
-  .tidy-background-grid {
-    background-color: var(--color-canvas);
-    background-image:
-      linear-gradient(
-        color-mix(in srgb, var(--color-pattern) 9%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-pattern) 9%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 32px 32px;
   }
 }

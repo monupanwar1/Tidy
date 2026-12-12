@@ -3,25 +3,25 @@ import { SCHEMA_VERSION, STORAGE_KEY, type AppData } from './schema';
 import { parseAppData } from './validate';
 
 /** The slice of AsyncStorage we use. Lets tests pass in a fake. */
-export type KeyValueStore = {
+type KeyValueStore = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
 };
 
-export type LoadErrorReason =
+type LoadErrorReason =
   | 'read-failed'
   | 'backup-failed'
   | 'newer-version'
   | 'migration-failed';
 export type LoadFailure = { reason: LoadErrorReason; message: string };
 
-export type LoadResult =
+type LoadResult =
   | { status: 'first-run'; data: AppData }
   | { status: 'ok'; data: AppData }
   | { status: 'recovered'; data: AppData; backupKey: string }
   | ({ status: 'error' } & LoadFailure);
 
-/** MIGRATIONS[n] upgrades stored data from version n to n + 1. Empty while we are on version 1. */
+/** MIGRATIONS[n] upgrades stored data from version n to n + 1. Never edit old steps. */
 export type Migrations = Record<number, (data: unknown) => unknown>;
 
 type StoredEnvelope = { version: number; savedAt?: string; data: unknown };

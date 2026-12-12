@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { CategorySummary } from '../../features/home/useHomeData';
+import type { CategorySummary } from '../../types';
 import { CategoryCard } from './CategoryCard';
 
 type Props = {

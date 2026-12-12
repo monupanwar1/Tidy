@@ -51,7 +51,7 @@ function taskNotificationId(taskId: string) {
   return `task-${taskId}`;
 }
 
-export async function cancelTaskReminder(taskId: string): Promise<void> {
+async function cancelTaskReminder(taskId: string): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     await cancelScheduledNotificationAsync(taskNotificationId(taskId));
@@ -60,7 +60,7 @@ export async function cancelTaskReminder(taskId: string): Promise<void> {
   }
 }
 
-export async function scheduleTaskReminder(
+async function scheduleTaskReminder(
   task: Task,
   soundEnabled: boolean,
 ): Promise<void> {
@@ -105,27 +105,4 @@ export async function syncAllTaskReminders(
   for (const task of tasks) {
     await scheduleTaskReminder(task, settings.notificationSoundEnabled);
   }
-}
-
-export async function sendTestNotification(
-  soundEnabled: boolean,
-): Promise<boolean> {
-  if (Platform.OS === 'web') return false;
-  const granted = await ensureNotificationPermissions();
-  if (!granted) return false;
-
-  await scheduleNotificationAsync({
-    content: {
-      title: 'Todo App Reminder',
-      body: 'Notifications are active and will appear on your home screen.',
-      sound: soundEnabled ? 'default' : undefined,
-    },
-    trigger: {
-      type: SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds: 2,
-      repeats: false,
-      channelId: Platform.OS === 'android' ? REMINDER_CHANNEL_ID : undefined,
-    },
-  });
-  return true;
 }

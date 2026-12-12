@@ -1,29 +1,3 @@
-export const MONTHS_FULL = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-/** Monday-first weekday headers, like the rest of the app. */
-export const WEEKDAY_HEADERS = [
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-  'Sun',
-];
-
 /**
  * Cells for a month calendar: null for blank cells, then day numbers 1..n.
  * The length is always a multiple of 7. `monthIndex` is 0-based, like Date.
