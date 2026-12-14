@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
+import { ArrowRight, Share2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid } from '@/components/categories/CategoryGrid';
 import { AddFab } from '@/components/common/AddFab';
-import { Button } from '@/components/common/Button';
+import { SectionAction } from '@/components/common/SectionAction';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { ProgressCard } from '@/components/home/ProgressCard';
@@ -152,7 +153,25 @@ export function HomeScreen() {
         </View>
 
         <View className='mt-6'>
-          <SectionHeader title='Upcoming' onSeeAll={handleSeeAll} />
+          <SectionHeader
+            title='Upcoming'
+            actions={
+              <>
+                <SectionAction
+                  icon={Share2}
+                  label='Share'
+                  accessibilityLabel='Share schedule'
+                  onPress={() => setShareModalVisible(true)}
+                />
+                <SectionAction
+                  icon={ArrowRight}
+                  label='See all'
+                  accessibilityLabel='See all upcoming tasks'
+                  onPress={handleSeeAll}
+                />
+              </>
+            }
+          />
           <View className='mt-3 rounded-[20px] border border-line bg-card px-4'>
             {upcoming.length > 0 ? (
               upcoming.map((task, i) => (
@@ -171,14 +190,6 @@ export function HomeScreen() {
               <Text className='py-4 text-sm text-muted'>Nothing upcoming</Text>
             )}
           </View>
-        </View>
-
-        <View className='mt-6 items-center'>
-          <Button
-            label='Share schedule'
-            variant='text'
-            onPress={() => setShareModalVisible(true)}
-          />
         </View>
       </ScrollView>
 
