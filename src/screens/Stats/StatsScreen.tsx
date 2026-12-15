@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarChart } from '../../components/stats/BarChart';
 import { RangeTabs } from '../../components/stats/RangeTabs';
 import { StatCard } from '../../components/stats/StatCard';
-import { StatsEmptyState } from '../../components/stats/StatsEmptyState';
 import { StreakBanner } from '../../components/stats/StreakBanner';
 import type { StatsRange } from '../../features/stats/types';
 import { useStatsData } from '../../features/stats/useStatsData';
@@ -26,7 +25,6 @@ export function StatsScreen() {
     completionRate,
     currentStreak,
     completedToday,
-    hasHistory,
     summary,
   } = useStatsData();
 
@@ -49,30 +47,21 @@ export function StatsScreen() {
     >
       <Text className='text-2xl font-bold text-ink'>Stats</Text>
 
-      {!hasHistory ? (
-        <StatsEmptyState />
-      ) : (
-        <>
-          <RangeTabs value={range} onChange={setRange} />
+      <RangeTabs value={range} onChange={setRange} />
 
-          <Text className='text-sm text-muted'>{summary}</Text>
+      <Text className='text-sm text-muted'>{summary}</Text>
 
-          <BarChart buckets={buckets} unit={UNIT[range]} />
+      <BarChart buckets={buckets} unit={UNIT[range]} />
 
-          <View className='flex-row gap-3'>
-            <StatCard
-              value={completionRate === null ? '—' : `${completionRate}%`}
-              label='Completion rate'
-            />
-            <StatCard
-              value={String(currentStreak)}
-              label='Day streak'
-            />
-          </View>
+      <View className='flex-row gap-3'>
+        <StatCard
+          value={completionRate === null ? '—' : `${completionRate}%`}
+          label='Completion rate'
+        />
+        <StatCard value={String(currentStreak)} label='Day streak' />
+      </View>
 
-          <StreakBanner text={bannerText} />
-        </>
-      )}
+      <StreakBanner text={bannerText} />
     </ScrollView>
   );
 }

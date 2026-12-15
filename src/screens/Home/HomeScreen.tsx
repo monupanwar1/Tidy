@@ -1,13 +1,12 @@
 import { useRouter } from 'expo-router';
-import { CalendarCheck2 } from 'lucide-react-native';
+import { ArrowRight, Share2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid } from '@/components/categories/CategoryGrid';
 import { AddFab } from '@/components/common/AddFab';
-import { Button } from '@/components/common/Button';
-import { EmptyState } from '@/components/common/EmptyState';
+import { SectionAction } from '@/components/common/SectionAction';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { ProgressCard } from '@/components/home/ProgressCard';
@@ -58,12 +57,22 @@ export function HomeScreen() {
     () =>
       todaysTasks
         .filter((t) => !t.completedAt)
-        .sort((a, b) => (a.dueAt ?? '').localeCompare(b.dueAt ?? ''))
-        .slice(0, 3),
+        .sort((a, b) => (a.dueAt ?? '9999').localeCompare(b.dueAt ?? '9999')),
     [todaysTasks],
   );
 
   const hasUnreadNotifications = unreadNotificationCount > 0;
+
+  const handleSeeAll = () => {
+    router.push({
+      pathname: '/(tabs)/todos',
+      params: {
+        date: toDateKey(new Date()),
+        filter: 'all',
+        reset: String(Date.now()),
+      },
+    });
+  };
 
   const getDailySchedule = () => {
     const now = new Date();
@@ -133,59 +142,55 @@ export function HomeScreen() {
           <ProgressCard {...progress} />
         </View>
 
-        {todaysTasks.length === 0 ? (
-          <View className='mt-6 flex-1 justify-center'>
-            <EmptyState
-              icon={CalendarCheck2}
-              message='Nothing planned today'
-              actionLabel='Add a task'
-              onAction={() => router.push('/add-task')}
+        <View className='mt-6'>
+          <SectionHeader title='Categories' />
+          <View className='mt-3'>
+            <CategoryGrid
+              items={categorySummaries}
+              onCategoryPress={() => router.push('/(tabs)/todos')}
             />
           </View>
-        ) : (
-          <>
-            <View className='mt-6'>
-              <SectionHeader
-                title='Up next'
-                onSeeAll={() => router.push('/(tabs)/todos')}
-              />
-              {upcoming.length > 0 ? (
-                <View className='mt-3 rounded-[20px] border border-line bg-card px-4'>
-                  {upcoming.map((task, i) => (
-                    <View
-                      key={task.id}
-                      className={i > 0 ? 'border-t border-line' : ''}
-                    >
-                      <TaskRow
-                        task={task}
-                        category={getCategory(task.categoryId)}
-                        onToggle={() => toggleTask(task.id)}
-                      />
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </View>
+        </View>
 
-            <View className='mt-6'>
-              <SectionHeader title='Categories' />
-              <View className='mt-3'>
-                <CategoryGrid
-                  items={categorySummaries}
-                  onCategoryPress={() => router.push('/(tabs)/todos')}
+        <View className='mt-6'>
+          <SectionHeader
+            title='Upcoming'
+            actions={
+              <>
+                <SectionAction
+                  icon={Share2}
+                  label='Share'
+                  accessibilityLabel='Share schedule'
+                  onPress={() => setShareModalVisible(true)}
                 />
-              </View>
-            </View>
-
-            <View className='mt-6 items-center'>
-              <Button
-                label='Share schedule'
-                variant='text'
-                onPress={() => setShareModalVisible(true)}
-              />
-            </View>
-          </>
-        )}
+                <SectionAction
+                  icon={ArrowRight}
+                  label='See all'
+                  accessibilityLabel='See all upcoming tasks'
+                  onPress={handleSeeAll}
+                />
+              </>
+            }
+          />
+          <View className='mt-3 rounded-[20px] border border-line bg-card px-4'>
+            {upcoming.length > 0 ? (
+              upcoming.map((task, i) => (
+                <View
+                  key={task.id}
+                  className={i > 0 ? 'border-t border-line' : ''}
+                >
+                  <TaskRow
+                    task={task}
+                    category={getCategory(task.categoryId)}
+                    onToggle={() => toggleTask(task.id)}
+                  />
+                </View>
+              ))
+            ) : (
+              <Text className='py-4 text-sm text-muted'>Nothing upcoming</Text>
+            )}
+          </View>
+        </View>
       </ScrollView>
 
       <AddFab onPress={() => router.push('/add-task')} />

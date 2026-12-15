@@ -1,26 +1,16 @@
-import { ArrowRight } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
-import { Icon } from './Icon';
+import type { ReactNode } from 'react';
+import { Text, View } from 'react-native';
 
-type Props = { title: string; onSeeAll?: () => void };
+type Props = { title: string; actions?: ReactNode };
 
-export function SectionHeader({ title, onSeeAll }: Props) {
+export function SectionHeader({ title, actions }: Props) {
   return (
     <View className='flex-row items-center justify-between'>
       <Text className='text-lg font-bold text-ink' accessibilityRole='header'>
         {title}
       </Text>
-      {onSeeAll ? (
-        <Pressable
-          onPress={onSeeAll}
-          hitSlop={10}
-          className='flex-row items-center gap-1'
-          accessibilityRole='button'
-          accessibilityLabel={`See all ${title.toLowerCase()}`}
-        >
-          <Text className='text-sm font-semibold text-primary'>See all</Text>
-          <Icon icon={ArrowRight} size={14} color='--color-primary' />
-        </Pressable>
+      {actions ? (
+        <View className='flex-row items-center gap-2'>{actions}</View>
       ) : null}
     </View>
   );
